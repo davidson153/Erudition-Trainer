@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Без подсказок — тренажёр эрудиции</title>
+<meta name="description" content="Крути термин, изучи его за отведённое время и расскажи вслух на время.">
+<meta name="theme-color" content="#120F0C">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#120F0C;
+    --text:#F3EEE4;
+    --text-dim:#A79E90;
+    --text-faint:#6B6459;
+    --amber:#E8A33D;
+    --amber-ink:#1C1207;
+    --amber-glow:rgba(232,163,61,.30);
+    --line:#332C22;
+    --line-soft:#241E17;
+    --panel:#1A1611;
+    --coral:#E2604A;
+    --mint:#5FC7A9;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(900px 560px at 8% 4%, rgba(232,163,61,.14), transparent 60%),
+      radial-gradient(1000px 700px at 95% 105%, rgba(95,199,169,.10), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Inter',system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:3.2rem 1.5rem 3rem;
+  }
+
+  /* ---------- header ---------- */
+  .brand{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:1.7rem;
+    letter-spacing:-.01em;
+    margin:0;
+  }
+  .subtitle{
+    color:var(--text-faint);
+    font-size:.85rem;
+    margin:.4rem 0 0;
+    letter-spacing:.01em;
+  }
+
+  .hint{
+    max-width:30em;
+    text-align:center;
+    color:var(--text-faint);
+    font-size:.85rem;
+    line-height:1.5;
+    margin:0 0 2.6rem;
+  }
+
+  /* ---------- stage ---------- */
+  .stage{
+    text-align:center;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    min-height:220px;
+    justify-content:center;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:.72rem;
+    letter-spacing:.24em;
+    text-transform:uppercase;
+    color:var(--amber);
+    margin:0 0 .9rem;
+  }
+  .eyebrow.tone-mint{color:var(--mint);}
+  .eyebrow.tone-coral{color:var(--coral);}
+
+  .term{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:clamp(2.1rem,6.4vw,3.6rem);
+    line-height:1.08;
+    margin:0;
+    max-width:16em;
+    letter-spacing:-.01em;
+  }
+  .term.is-spinning{color:var(--text-dim);}
+
+  .stage-sub{
+    margin-top:1.1rem;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:1.6rem;
+    color:var(--text);
+    min-height:1.2em;
+  }
+  .stage-note{
+    margin-top:.6rem;
+    color:var(--text-faint);
+    font-size:.85rem;
+    max-width:26em;
+  }
+
+  /* ---------- actions ---------- */
+  .actions{
+    display:flex;
+    align-items:center;
+    gap:.6rem;
+    margin-top:2rem;
+    flex-wrap:wrap;
+    justify-content:center;
+  }
+  .btn{
+    font-family:'Inter',sans-serif;
+    font-weight:700;
+    font-size:.9rem;
+    border-radius:999px;
+    padding:.75rem 1.5rem;
+    cursor:pointer;
+    border:1px solid var(--line);
+    background:var(--panel);
+    color:var(--text);
+    transition:all .18s ease;
+  }
+  .btn:hover{border-color:var(--text-faint);}
+  .btn:disabled{opacity:.45;cursor:not-allowed;}
+  .btn-primary{
+    background:var(--amber);
+    border-color:var(--amber);
+    color:var(--amber-ink);
+    box-shadow:0 8px 22px -8px var(--amber-glow);
+  }
+  .btn-primary:hover{filter:brightness(1.05);}
+  .btn-ghost{
+    background:transparent;
+    color:var(--text-dim);
+  }
+  .btn-ghost:hover{color:var(--text);}
+  .btn-danger{
+    background:transparent;
+    border-color:rgba(226,96,74,.5);
+    color:var(--coral);
+  }
+  .btn-danger:hover{border-color:var(--coral);}
+
+  .gear-btn{
+    width:2.65rem;height:2.65rem;
+    border-radius:50%;
+    border:1px solid var(--line);
+    background:var(--panel);
+    color:var(--text-dim);
+    display:inline-flex;align-items:center;justify-content:center;
+    cursor:pointer;
+    transition:all .18s ease;
+    flex:none;
+  }
+  .gear-btn:hover{border-color:var(--text-faint);color:var(--text);}
+  .gear-btn svg{width:18px;height:18px;}
+
+  button:focus-visible, input:focus-visible{
+    outline:2px solid var(--amber);
+    outline-offset:2px;
+  }
+
+  /* ---------- modal ---------- */
+  .modal-overlay{
+    position:fixed; inset:0;
+    background:rgba(8,6,4,.6);
+    display:none;
+    align-items:center; justify-content:center;
+    padding:1.5rem;
+    z-index:10;
+  }
+  .modal-overlay.open{display:flex;}
+  .modal{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:1.8rem;
+    width:100%;
+    max-width:340px;
+  }
+  .modal h2{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:1.3rem;
+    margin:0 0 1.3rem;
+  }
+  .modal-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:1rem;
+    gap:1rem;
+  }
+  .modal-row label{font-size:.88rem;color:var(--text-dim);}
+  .modal-row .field{
+    display:flex; align-items:center; gap:.4rem;
+  }
+  .modal-row input{
+    width:3.6rem;
+    background:var(--bg);
+    border:1px solid var(--line);
+    border-radius:8px;
+    color:var(--text);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:.9rem;
+    padding:.4rem .5rem;
+    text-align:center;
+  }
+  .modal-row .field span{color:var(--text-faint);font-size:.78rem;}
+  .modal-actions{
+    display:flex; justify-content:flex-end; margin-top:.6rem;
+  }
+
+  .done-check{
+    width:48px;height:48px;
+    border-radius:50%;
+    background:rgba(95,199,169,.15);
+    border:1px solid rgba(95,199,169,.4);
+    display:flex;align-items:center;justify-content:center;
+    margin-bottom:1rem;
+  }
+  .done-check svg{width:22px;height:22px;color:var(--mint);}
+
+  @media (max-width:480px){
+    .actions{flex-direction:column;align-items:stretch;}
+    .btn{width:100%;text-align:center;}
+    .gear-btn{align-self:center;}
+  }
+</style>
+</head>
+<body>
+
+  <p class="brand">Тренажер эрудиции</p>
+  <p class="subtitle">крути теорию · изучай · рассказывай</p>
+
+  <p class="hint" id="hint">Крути теорию, задай время на изучение, затем расскажи о ней вслух — когда будешь готов.</p>
+
+  <main class="stage">
+    <p class="eyebrow" id="phaseLabel">ГОТОВО</p>
+    <h1 class="term" id="termText">—</h1>
+    <div class="stage-sub" id="stageSub"></div>
+    <p class="stage-note" id="stageNote"></p>
+
+    <div class="actions" id="actions">
+      <button class="btn btn-primary" id="spinBtn">Крутить</button>
+      <button class="btn" id="studyBtn">Изучать 10 мин</button>
+      <button class="gear-btn" id="gearBtn" aria-label="Настройки">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </div>
+  </main>
+
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <h2>Настройки времени</h2>
+      <div class="modal-row">
+        <label>Время на изучение</label>
+        <div class="field">
+          <input type="number" id="studyMinInput" min="1" max="60" value="10">
+          <span>мин</span>
+        </div>
+      </div>
+      <div class="modal-row">
+        <label>Время на рассказ</label>
+        <div class="field">
+          <input type="number" id="speakMinInput" min="0" max="10" value="1">
+          <span>мин</span>
+        </div>
+        <div class="field">
+          <input type="number" id="speakSecInput" min="0" max="59" value="0">
+          <span>сек</span>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="modalClose">Готово</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  var TERMS = [
+    "Иллюзия конца истории","Заблуждение прокурора","Парадокс Симпсона","Эффект страуса",
+    "Эффект Бена Франклина","Очки Шеллинга","Война на истощение","Эффект деноминации",
+    "Компромиссный эффект","Домашний денежный эффект","Эффект вклада (эндаумент-эффект)","Эффект ИКЕА",
+    "Ошибка невозвратных затрат","Эффект привязки","Эффект фрейминга","Неприятие потерь",
+    "Смещение статус-кво","Эффект нулевого риска","Гиперболическое дисконтирование","Правило пика и конца",
+    "Эффект приманки","Иллюзия правды от повторения","Эффект прожектора","Проклятие знания",
+    "Ошибка планирования","Смещение оптимизма","Смещение негативности","Гипотеза справедливого мира",
+    "Эгоцентрическая ошибка атрибуции","Ошибка деятеля и наблюдателя","Внутригрупповой фаворитизм","Эффект гомогенности чужой группы",
+    "Теория реактивного сопротивления","Техника «нога в двери»","Техника «дверью в лицо»","Принцип социального доказательства",
+    "Норма взаимности","Эффект простого предъявления","Ошибка поддержки выбора","Иллюзия контроля",
+    "Эффект сверхуверенности","Эффект Даннинга — Крюгера","Синдром самозванца","Эффект плацебо",
+    "Эффект ноцебо","Эффект Хоторна","Эффект Пигмалиона","Эффект ореола",
+    "Эффект рогов","Эффект контраста","Эффект первичности","Эффект недавности",
+    "Эффект последовательных позиций","Эффект Зейгарник","Эффект фон Ресторфф","Эффект бумеранга в убеждении",
+    "Эффект Стрейзанд","Эффект Манделы","Феномен Баадера — Майнхоф","Число Данбара",
+    "Закон Паркинсона","Принцип Питера","Бритва Хэнлона","Закон Гудхарта",
+    "Закон Кэмпбелла","Критика Лукаса","Эффект кобры","Синдром варёной лягушки",
+    "Принцип Ширки","Эффект воздушного шарика (проблема сжатия)","Эффект кнута в цепях поставок","Парадокс бережливости",
+    "Парадокс Джевонса","Эффект подражания толпе","Эффект сноба","Сетевой эффект",
+    "Проклятие победителя","Тюльпановая лихорадка","Голландская болезнь","Ресурсное проклятие",
+    "Дилемма Триффина","Трилемма Манделла","Равновесие Нэша","Охота на оленя",
+    "Игра в цыплёнка","Игра с нулевой суммой","Ультиматум-игра","Игра диктатора",
+    "Игра многоножки","Битва полов","Дилемма добровольца","Стратегия «око за око»",
+    "Парадокс дня рождения","Проблема Монти Холла","Ошибка выжившего","Регрессия к среднему",
+    "Экологическая ошибка","Парадокс Берксона","Феномен Уилла Роджерса","Ошибка меткого стрелка из Техаса",
+    "Проблема множественных сравнений","Смещение отбора","Смещение публикаций","Парадокс инспекции",
+    "Парадокс дружбы","Корабль Тесея","Проблема вагонетки","Мозг в колбе",
+    "Китайская комната","Земля-двойник","Апории Зенона","Буриданов осёл",
+    "Парадокс кучи","Проблема Геттиера","Парадокс Ньюкома","Пари Паскаля",
+    "Парадокс дедушки","Парадокс Ферми","Парадокс всемогущества","Машина переживаний",
+    "Занавес неведения","Теория домино","Ловушка Фукидида","Теория великого человека",
+    "Циклическая теория истории","Мальтузианская ловушка","Железный закон олигархии","Окно Овертона",
+    "Теория разбитых окон","Гипотеза чёрного лебедя","Эффект Линди","Принцип Парето",
+    "Эффект Матфея","Эффект Рашомон","Комплекс Кассандры","Комплекс Наполеона",
+    "Синдром Питера Пэна","Комплекс мессии","Парадокс изобилия выбора","Эффект ряби",
+    "Эффект домино","Эффект бабочки","Ошибка разбитого окна","Страх упустить выгоду",
+    "Эффект ложного консенсуса","Эффект генерации","Фундаментальная ошибка атрибуции","Эффект спящего",
+    "Феномен диффузии ответственности","Транстеоретическая модель изменений"
+  ];
+
+  var els = {
+    hint: document.getElementById("hint"),
+    phaseLabel: document.getElementById("phaseLabel"),
+    termText: document.getElementById("termText"),
+    stageSub: document.getElementById("stageSub"),
+    stageNote: document.getElementById("stageNote"),
+    actions: document.getElementById("actions"),
+    spinBtn: document.getElementById("spinBtn"),
+    studyBtn: document.getElementById("studyBtn"),
+    gearBtn: document.getElementById("gearBtn"),
+    modalOverlay: document.getElementById("modalOverlay"),
+    modalClose: document.getElementById("modalClose"),
+    studyMinInput: document.getElementById("studyMinInput"),
+    speakMinInput: document.getElementById("speakMinInput"),
+    speakSecInput: document.getElementById("speakSecInput")
+  };
+
+  var settings = { studyMin: 10, speakSec: 60 };
+
+  var state = {
+    phase: "ready",       // ready | spinning | research | speak-ready | speaking | done
+    term: null,
+    timerId: null,
+    remaining: 0,
+    total: 0
+  };
+
+  function randomTerm(excludeCurrent){
+    var candidate;
+    do {
+      candidate = TERMS[Math.floor(Math.random() * TERMS.length)];
+    } while (excludeCurrent && candidate === state.term && TERMS.length > 1);
+    return candidate;
+  }
+
+  function formatTime(totalSec){
+    totalSec = Math.max(0, Math.round(totalSec));
+    var m = Math.floor(totalSec / 60);
+    var s = totalSec % 60;
+    return (m < 10 ? "0" + m : m) + ":" + (s < 10 ? "0" + s : s);
+  }
+
+  function clearRunningTimer(){
+    if (state.timerId){
+      window.clearInterval(state.timerId);
+      state.timerId = null;
+    }
+  }
+
+  /* ---------------- rendering per phase ---------------- */
+  function render(){
+    els.actions.innerHTML = "";
+
+    if (state.phase === "ready"){
+      els.phaseLabel.textContent = "ГОТОВО";
+      els.phaseLabel.className = "eyebrow";
+      els.termText.textContent = state.term || "—";
+      els.termText.classList.remove("is-spinning");
+      els.stageSub.textContent = "";
+      els.stageNote.textContent = "";
+
+      addBtn("Крутить", "btn btn-primary", spin);
+      addBtn("Изучать " + settings.studyMin + " мин", "btn", startResearch);
+      els.actions.appendChild(els.gearBtn);
+    }
+
+    else if (state.phase === "spinning"){
+      els.phaseLabel.textContent = "КРУТИТСЯ…";
+      els.phaseLabel.className = "eyebrow";
+      els.termText.classList.add("is-spinning");
+      els.stageSub.textContent = "";
+      els.stageNote.textContent = "";
+      addBtn("Крутить", "btn btn-primary", null, true);
+      addBtn("Изучать " + settings.studyMin + " мин", "btn", null, true);
+      els.actions.appendChild(els.gearBtn);
+    }
+
+    else if (state.phase === "research"){
+      els.phaseLabel.textContent = "ИЗУЧЕНИЕ";
+      els.phaseLabel.className = "eyebrow tone-mint";
+      els.termText.textContent = state.term;
+      els.termText.classList.remove("is-spinning");
+      els.stageSub.textContent = formatTime(state.remaining);
+      els.stageNote.textContent = "Изучи термин: погугли, вспомни, разберись в сути — время пошло.";
+      addBtn("Пропустить и перейти к рассказу", "btn btn-ghost", finishResearch);
+    }
+
+    else if (state.phase === "speak-ready"){
+      els.phaseLabel.textContent = "ГОТОВЫ РАССКАЗАТЬ?";
+      els.phaseLabel.className = "eyebrow";
+      els.termText.textContent = state.term;
+      els.stageSub.textContent = "";
+      els.stageNote.textContent = "Нажми, когда будешь готов(а) объяснить термин вслух.";
+      addBtn("Начать рассказ · " + formatTime(settings.speakSec), "btn btn-primary", startSpeaking);
+      addBtn("Изучать ещё " + settings.studyMin + " мин", "btn", startResearch);
+    }
+
+    else if (state.phase === "speaking"){
+      els.phaseLabel.textContent = "РАССКАЗ";
+      els.phaseLabel.className = "eyebrow tone-coral";
+      els.termText.textContent = state.term;
+      els.stageSub.textContent = formatTime(state.remaining);
+      els.stageNote.textContent = "Расскажи вслух всё, что помнишь о термине, до конца отсчёта.";
+      addBtn("Стоп", "btn btn-danger", finishSpeaking);
+    }
+
+    else if (state.phase === "done"){
+      els.phaseLabel.textContent = "ГОТОВО";
+      els.phaseLabel.className = "eyebrow tone-mint";
+      els.termText.textContent = state.term;
+      els.stageSub.innerHTML = "";
+      var check = document.createElement("div");
+      check.className = "done-check";
+      check.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"></path></svg>';
+      els.stageSub.appendChild(check);
+      els.stageNote.textContent = "Ты рассказал(а) о термине «" + state.term + "». Можно брать следующий.";
+      addBtn("Новый термин", "btn btn-primary", nextRound);
+    }
+  }
+
+  function addBtn(label, cls, handler, disabled){
+    var b = document.createElement("button");
+    b.className = cls;
+    b.textContent = label;
+    if (disabled) b.disabled = true;
+    if (handler) b.addEventListener("click", handler);
+    els.actions.appendChild(b);
+  }
+
+  /* ---------------- actions ---------------- */
+  function spin(){
+    if (state.phase !== "ready") return;
+    state.phase = "spinning";
+    render();
+
+    var target = randomTerm(true);
+    var step = 0;
+    var totalSteps = 22;
+    var delay = 45;
+
+    function tick(){
+      if (step >= totalSteps){
+        state.term = target;
+        state.phase = "ready";
+        render();
+        return;
+      }
+      els.termText.textContent = TERMS[Math.floor(Math.random() * TERMS.length)];
+      step++;
+      delay = delay * 1.13;
+      window.setTimeout(tick, delay);
+    }
+    tick();
+  }
+
+  function startResearch(){
+    if (state.phase !== "ready" && state.phase !== "speak-ready") return;
+    clearRunningTimer();
+    state.total = settings.studyMin * 60;
+    state.remaining = state.total;
+    state.phase = "research";
+    render();
+    state.timerId = window.setInterval(function(){
+      state.remaining -= 1;
+      if (state.remaining <= 0){
+        state.remaining = 0;
+        finishResearch();
+        return;
+      }
+      els.stageSub.textContent = formatTime(state.remaining);
+    }, 1000);
+  }
+
+  function finishResearch(){
+    clearRunningTimer();
+    state.phase = "speak-ready";
+    render();
+  }
+
+  function startSpeaking(){
+    clearRunningTimer();
+    state.total = settings.speakSec;
+    state.remaining = state.total;
+    state.phase = "speaking";
+    render();
+    state.timerId = window.setInterval(function(){
+      state.remaining -= 1;
+      if (state.remaining <= 0){
+        state.remaining = 0;
+        finishSpeaking();
+        return;
+      }
+      els.stageSub.textContent = formatTime(state.remaining);
+    }, 1000);
+  }
+
+  function finishSpeaking(){
+    clearRunningTimer();
+    state.phase = "done";
+    render();
+  }
+
+  function nextRound(){
+    state.term = randomTerm(true);
+    state.phase = "ready";
+    render();
+  }
+
+  /* ---------------- settings modal ---------------- */
+  els.gearBtn.addEventListener("click", function(){
+    els.studyMinInput.value = settings.studyMin;
+    els.speakMinInput.value = Math.floor(settings.speakSec / 60);
+    els.speakSecInput.value = settings.speakSec % 60;
+    els.modalOverlay.classList.add("open");
+  });
+  els.modalClose.addEventListener("click", applySettingsAndClose);
+  els.modalOverlay.addEventListener("click", function(e){
+    if (e.target === els.modalOverlay) applySettingsAndClose();
+  });
+  function applySettingsAndClose(){
+    var sm = Math.max(1, Math.min(60, parseInt(els.studyMinInput.value, 10) || 10));
+    var spm = Math.max(0, Math.min(10, parseInt(els.speakMinInput.value, 10) || 0));
+    var sps = Math.max(0, Math.min(59, parseInt(els.speakSecInput.value, 10) || 0));
+    settings.studyMin = sm;
+    settings.speakSec = Math.max(5, spm * 60 + sps);
+    els.modalOverlay.classList.remove("open");
+    if (state.phase === "ready" || state.phase === "speak-ready") render();
+  }
+
+  /* ---------------- init ---------------- */
+  state.term = randomTerm(false);
+  render();
+
+})();
+</script>
+</body>
+</html>
