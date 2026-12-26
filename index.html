@@ -3,573 +3,783 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Без подсказок — тренажёр эрудиции</title>
-<meta name="description" content="Крути термин, изучи его за отведённое время и расскажи вслух на время.">
-<meta name="theme-color" content="#120F0C">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --bg:#120F0C;
-    --text:#F3EEE4;
-    --text-dim:#A79E90;
-    --text-faint:#6B6459;
-    --amber:#E8A33D;
-    --amber-ink:#1C1207;
-    --amber-glow:rgba(232,163,61,.30);
-    --line:#332C22;
-    --line-soft:#241E17;
-    --panel:#1A1611;
-    --coral:#E2604A;
-    --mint:#5FC7A9;
-  }
-  *{box-sizing:border-box;}
-  html,body{margin:0;padding:0;height:100%;}
-  body{
-    min-height:100vh;
-    background:
-      radial-gradient(900px 560px at 8% 4%, rgba(232,163,61,.14), transparent 60%),
-      radial-gradient(1000px 700px at 95% 105%, rgba(95,199,169,.10), transparent 55%),
-      var(--bg);
-    color:var(--text);
-    font-family:'Inter',system-ui,sans-serif;
-    -webkit-font-smoothing:antialiased;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    padding:3.2rem 1.5rem 3rem;
-  }
-
-  /* ---------- header ---------- */
-  .brand{
-    font-family:'Fraunces',serif;
-    font-weight:600;
-    font-size:1.7rem;
-    letter-spacing:-.01em;
-    margin:0;
-  }
-  .subtitle{
-    color:var(--text-faint);
-    font-size:.85rem;
-    margin:.4rem 0 0;
-    letter-spacing:.01em;
-  }
-
-  .hint{
-    max-width:30em;
-    text-align:center;
-    color:var(--text-faint);
-    font-size:.85rem;
-    line-height:1.5;
-    margin:0 0 2.6rem;
-  }
-
-  /* ---------- stage ---------- */
-  .stage{
-    text-align:center;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    min-height:220px;
-    justify-content:center;
-  }
-  .eyebrow{
-    font-family:'IBM Plex Mono',monospace;
-    font-size:.72rem;
-    letter-spacing:.24em;
-    text-transform:uppercase;
-    color:var(--amber);
-    margin:0 0 .9rem;
-  }
-  .eyebrow.tone-mint{color:var(--mint);}
-  .eyebrow.tone-coral{color:var(--coral);}
-
-  .term{
-    font-family:'Fraunces',serif;
-    font-weight:600;
-    font-size:clamp(2.1rem,6.4vw,3.6rem);
-    line-height:1.08;
-    margin:0;
-    max-width:16em;
-    letter-spacing:-.01em;
-  }
-  .term.is-spinning{color:var(--text-dim);}
-
-  .stage-sub{
-    margin-top:1.1rem;
-    font-family:'IBM Plex Mono',monospace;
-    font-size:1.6rem;
-    color:var(--text);
-    min-height:1.2em;
-  }
-  .stage-note{
-    margin-top:.6rem;
-    color:var(--text-faint);
-    font-size:.85rem;
-    max-width:26em;
-  }
-
-  /* ---------- actions ---------- */
-  .actions{
-    display:flex;
-    align-items:center;
-    gap:.6rem;
-    margin-top:2rem;
-    flex-wrap:wrap;
-    justify-content:center;
-  }
-  .btn{
-    font-family:'Inter',sans-serif;
-    font-weight:700;
-    font-size:.9rem;
-    border-radius:999px;
-    padding:.75rem 1.5rem;
-    cursor:pointer;
-    border:1px solid var(--line);
-    background:var(--panel);
-    color:var(--text);
-    transition:all .18s ease;
-  }
-  .btn:hover{border-color:var(--text-faint);}
-  .btn:disabled{opacity:.45;cursor:not-allowed;}
-  .btn-primary{
-    background:var(--amber);
-    border-color:var(--amber);
-    color:var(--amber-ink);
-    box-shadow:0 8px 22px -8px var(--amber-glow);
-  }
-  .btn-primary:hover{filter:brightness(1.05);}
-  .btn-ghost{
-    background:transparent;
-    color:var(--text-dim);
-  }
-  .btn-ghost:hover{color:var(--text);}
-  .btn-danger{
-    background:transparent;
-    border-color:rgba(226,96,74,.5);
-    color:var(--coral);
-  }
-  .btn-danger:hover{border-color:var(--coral);}
-
-  .gear-btn{
-    width:2.65rem;height:2.65rem;
-    border-radius:50%;
-    border:1px solid var(--line);
-    background:var(--panel);
-    color:var(--text-dim);
-    display:inline-flex;align-items:center;justify-content:center;
-    cursor:pointer;
-    transition:all .18s ease;
-    flex:none;
-  }
-  .gear-btn:hover{border-color:var(--text-faint);color:var(--text);}
-  .gear-btn svg{width:18px;height:18px;}
-
-  button:focus-visible, input:focus-visible{
-    outline:2px solid var(--amber);
-    outline-offset:2px;
-  }
-
-  /* ---------- modal ---------- */
-  .modal-overlay{
-    position:fixed; inset:0;
-    background:rgba(8,6,4,.6);
-    display:none;
-    align-items:center; justify-content:center;
-    padding:1.5rem;
-    z-index:10;
-  }
-  .modal-overlay.open{display:flex;}
-  .modal{
-    background:var(--panel);
-    border:1px solid var(--line);
-    border-radius:16px;
-    padding:1.8rem;
-    width:100%;
-    max-width:340px;
-  }
-  .modal h2{
-    font-family:'Fraunces',serif;
-    font-weight:600;
-    font-size:1.3rem;
-    margin:0 0 1.3rem;
-  }
-  .modal-row{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    margin-bottom:1rem;
-    gap:1rem;
-  }
-  .modal-row label{font-size:.88rem;color:var(--text-dim);}
-  .modal-row .field{
-    display:flex; align-items:center; gap:.4rem;
-  }
-  .modal-row input{
-    width:3.6rem;
-    background:var(--bg);
-    border:1px solid var(--line);
-    border-radius:8px;
-    color:var(--text);
-    font-family:'IBM Plex Mono',monospace;
-    font-size:.9rem;
-    padding:.4rem .5rem;
-    text-align:center;
-  }
-  .modal-row .field span{color:var(--text-faint);font-size:.78rem;}
-  .modal-actions{
-    display:flex; justify-content:flex-end; margin-top:.6rem;
-  }
-
-  .done-check{
-    width:48px;height:48px;
-    border-radius:50%;
-    background:rgba(95,199,169,.15);
-    border:1px solid rgba(95,199,169,.4);
-    display:flex;align-items:center;justify-content:center;
-    margin-bottom:1rem;
-  }
-  .done-check svg{width:22px;height:22px;color:var(--mint);}
-
-  @media (max-width:480px){
-    .actions{flex-direction:column;align-items:stretch;}
-    .btn{width:100%;text-align:center;}
-    .gear-btn{align-self:center;}
-  }
-</style>
-</head>
-<body>
-
-  <p class="brand">Тренажер эрудиции</p>
-  <p class="subtitle">крути теорию · изучай · рассказывай</p>
-
-  <p class="hint" id="hint">Крути теорию, задай время на изучение, затем расскажи о ней вслух — когда будешь готов.</p>
-
-  <main class="stage">
-    <p class="eyebrow" id="phaseLabel">ГОТОВО</p>
-    <h1 class="term" id="termText">—</h1>
-    <div class="stage-sub" id="stageSub"></div>
-    <p class="stage-note" id="stageNote"></p>
-
-    <div class="actions" id="actions">
-      <button class="btn btn-primary" id="spinBtn">Крутить</button>
-      <button class="btn" id="studyBtn">Изучать 10 мин</button>
-      <button class="gear-btn" id="gearBtn" aria-label="Настройки">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-          <circle cx="12" cy="12" r="3"></circle>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-        </svg>
-      </button>
-    </div>
-  </main>
-
-  <div class="modal-overlay" id="modalOverlay">
-    <div class="modal">
-      <h2>Настройки времени</h2>
-      <div class="modal-row">
-        <label>Время на изучение</label>
-        <div class="field">
-          <input type="number" id="studyMinInput" min="1" max="60" value="10">
-          <span>мин</span>
-        </div>
-      </div>
-      <div class="modal-row">
-        <label>Время на рассказ</label>
-        <div class="field">
-          <input type="number" id="speakMinInput" min="0" max="10" value="1">
-          <span>мин</span>
-        </div>
-        <div class="field">
-          <input type="number" id="speakSecInput" min="0" max="59" value="0">
-          <span>сек</span>
-        </div>
-      </div>
-      <div class="modal-actions">
-        <button class="btn btn-primary" id="modalClose">Готово</button>
-      </div>
-    </div>
-  </div>
-
-<script>
-(function(){
-  "use strict";
-
-  var TERMS = [
-    "Иллюзия конца истории","Заблуждение прокурора","Парадокс Симпсона","Эффект страуса",
-    "Эффект Бена Франклина","Очки Шеллинга","Война на истощение","Эффект деноминации",
-    "Компромиссный эффект","Домашний денежный эффект","Эффект вклада (эндаумент-эффект)","Эффект ИКЕА",
-    "Ошибка невозвратных затрат","Эффект привязки","Эффект фрейминга","Неприятие потерь",
-    "Смещение статус-кво","Эффект нулевого риска","Гиперболическое дисконтирование","Правило пика и конца",
-    "Эффект приманки","Иллюзия правды от повторения","Эффект прожектора","Проклятие знания",
-    "Ошибка планирования","Смещение оптимизма","Смещение негативности","Гипотеза справедливого мира",
-    "Эгоцентрическая ошибка атрибуции","Ошибка деятеля и наблюдателя","Внутригрупповой фаворитизм","Эффект гомогенности чужой группы",
-    "Теория реактивного сопротивления","Техника «нога в двери»","Техника «дверью в лицо»","Принцип социального доказательства",
-    "Норма взаимности","Эффект простого предъявления","Ошибка поддержки выбора","Иллюзия контроля",
-    "Эффект сверхуверенности","Эффект Даннинга — Крюгера","Синдром самозванца","Эффект плацебо",
-    "Эффект ноцебо","Эффект Хоторна","Эффект Пигмалиона","Эффект ореола",
-    "Эффект рогов","Эффект контраста","Эффект первичности","Эффект недавности",
-    "Эффект последовательных позиций","Эффект Зейгарник","Эффект фон Ресторфф","Эффект бумеранга в убеждении",
-    "Эффект Стрейзанд","Эффект Манделы","Феномен Баадера — Майнхоф","Число Данбара",
-    "Закон Паркинсона","Принцип Питера","Бритва Хэнлона","Закон Гудхарта",
-    "Закон Кэмпбелла","Критика Лукаса","Эффект кобры","Синдром варёной лягушки",
-    "Принцип Ширки","Эффект воздушного шарика (проблема сжатия)","Эффект кнута в цепях поставок","Парадокс бережливости",
-    "Парадокс Джевонса","Эффект подражания толпе","Эффект сноба","Сетевой эффект",
-    "Проклятие победителя","Тюльпановая лихорадка","Голландская болезнь","Ресурсное проклятие",
-    "Дилемма Триффина","Трилемма Манделла","Равновесие Нэша","Охота на оленя",
-    "Игра в цыплёнка","Игра с нулевой суммой","Ультиматум-игра","Игра диктатора",
-    "Игра многоножки","Битва полов","Дилемма добровольца","Стратегия «око за око»",
-    "Парадокс дня рождения","Проблема Монти Холла","Ошибка выжившего","Регрессия к среднему",
-    "Экологическая ошибка","Парадокс Берксона","Феномен Уилла Роджерса","Ошибка меткого стрелка из Техаса",
-    "Проблема множественных сравнений","Смещение отбора","Смещение публикаций","Парадокс инспекции",
-    "Парадокс дружбы","Корабль Тесея","Проблема вагонетки","Мозг в колбе",
-    "Китайская комната","Земля-двойник","Апории Зенона","Буриданов осёл",
-    "Парадокс кучи","Проблема Геттиера","Парадокс Ньюкома","Пари Паскаля",
-    "Парадокс дедушки","Парадокс Ферми","Парадокс всемогущества","Машина переживаний",
-    "Занавес неведения","Теория домино","Ловушка Фукидида","Теория великого человека",
-    "Циклическая теория истории","Мальтузианская ловушка","Железный закон олигархии","Окно Овертона",
-    "Теория разбитых окон","Гипотеза чёрного лебедя","Эффект Линди","Принцип Парето",
-    "Эффект Матфея","Эффект Рашомон","Комплекс Кассандры","Комплекс Наполеона",
-    "Синдром Питера Пэна","Комплекс мессии","Парадокс изобилия выбора","Эффект ряби",
-    "Эффект домино","Эффект бабочки","Ошибка разбитого окна","Страх упустить выгоду",
-    "Эффект ложного консенсуса","Эффект генерации","Фундаментальная ошибка атрибуции","Эффект спящего",
-    "Феномен диффузии ответственности","Транстеоретическая модель изменений"
-  ];
-
-  var els = {
-    hint: document.getElementById("hint"),
-    phaseLabel: document.getElementById("phaseLabel"),
-    termText: document.getElementById("termText"),
-    stageSub: document.getElementById("stageSub"),
-    stageNote: document.getElementById("stageNote"),
-    actions: document.getElementById("actions"),
-    spinBtn: document.getElementById("spinBtn"),
-    studyBtn: document.getElementById("studyBtn"),
-    gearBtn: document.getElementById("gearBtn"),
-    modalOverlay: document.getElementById("modalOverlay"),
-    modalClose: document.getElementById("modalClose"),
-    studyMinInput: document.getElementById("studyMinInput"),
-    speakMinInput: document.getElementById("speakMinInput"),
-    speakSecInput: document.getElementById("speakSecInput")
-  };
-
-  var settings = { studyMin: 10, speakSec: 60 };
-
-  var state = {
-    phase: "ready",       // ready | spinning | research | speak-ready | speaking | done
-    term: null,
-    timerId: null,
-    remaining: 0,
-    total: 0
-  };
-
-  function randomTerm(excludeCurrent){
-    var candidate;
-    do {
-      candidate = TERMS[Math.floor(Math.random() * TERMS.length)];
-    } while (excludeCurrent && candidate === state.term && TERMS.length > 1);
-    return candidate;
-  }
-
-  function formatTime(totalSec){
-    totalSec = Math.max(0, Math.round(totalSec));
-    var m = Math.floor(totalSec / 60);
-    var s = totalSec % 60;
-    return (m < 10 ? "0" + m : m) + ":" + (s < 10 ? "0" + s : s);
-  }
-
-  function clearRunningTimer(){
-    if (state.timerId){
-      window.clearInterval(state.timerId);
-      state.timerId = null;
-    }
-  }
-
-  /* ---------------- rendering per phase ---------------- */
-  function render(){
-    els.actions.innerHTML = "";
-
-    if (state.phase === "ready"){
-      els.phaseLabel.textContent = "ГОТОВО";
-      els.phaseLabel.className = "eyebrow";
-      els.termText.textContent = state.term || "—";
-      els.termText.classList.remove("is-spinning");
-      els.stageSub.textContent = "";
-      els.stageNote.textContent = "";
-
-      addBtn("Крутить", "btn btn-primary", spin);
-      addBtn("Изучать " + settings.studyMin + " мин", "btn", startResearch);
-      els.actions.appendChild(els.gearBtn);
-    }
-
-    else if (state.phase === "spinning"){
-      els.phaseLabel.textContent = "КРУТИТСЯ…";
-      els.phaseLabel.className = "eyebrow";
-      els.termText.classList.add("is-spinning");
-      els.stageSub.textContent = "";
-      els.stageNote.textContent = "";
-      addBtn("Крутить", "btn btn-primary", null, true);
-      addBtn("Изучать " + settings.studyMin + " мин", "btn", null, true);
-      els.actions.appendChild(els.gearBtn);
-    }
-
-    else if (state.phase === "research"){
-      els.phaseLabel.textContent = "ИЗУЧЕНИЕ";
-      els.phaseLabel.className = "eyebrow tone-mint";
-      els.termText.textContent = state.term;
-      els.termText.classList.remove("is-spinning");
-      els.stageSub.textContent = formatTime(state.remaining);
-      els.stageNote.textContent = "Изучи термин: погугли, вспомни, разберись в сути — время пошло.";
-      addBtn("Пропустить и перейти к рассказу", "btn btn-ghost", finishResearch);
-    }
-
-    else if (state.phase === "speak-ready"){
-      els.phaseLabel.textContent = "ГОТОВЫ РАССКАЗАТЬ?";
-      els.phaseLabel.className = "eyebrow";
-      els.termText.textContent = state.term;
-      els.stageSub.textContent = "";
-      els.stageNote.textContent = "Нажми, когда будешь готов(а) объяснить термин вслух.";
-      addBtn("Начать рассказ · " + formatTime(settings.speakSec), "btn btn-primary", startSpeaking);
-      addBtn("Изучать ещё " + settings.studyMin + " мин", "btn", startResearch);
-    }
-
-    else if (state.phase === "speaking"){
-      els.phaseLabel.textContent = "РАССКАЗ";
-      els.phaseLabel.className = "eyebrow tone-coral";
-      els.termText.textContent = state.term;
-      els.stageSub.textContent = formatTime(state.remaining);
-      els.stageNote.textContent = "Расскажи вслух всё, что помнишь о термине, до конца отсчёта.";
-      addBtn("Стоп", "btn btn-danger", finishSpeaking);
-    }
-
-    else if (state.phase === "done"){
-      els.phaseLabel.textContent = "ГОТОВО";
-      els.phaseLabel.className = "eyebrow tone-mint";
-      els.termText.textContent = state.term;
-      els.stageSub.innerHTML = "";
-      var check = document.createElement("div");
-      check.className = "done-check";
-      check.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"></path></svg>';
-      els.stageSub.appendChild(check);
-      els.stageNote.textContent = "Ты рассказал(а) о термине «" + state.term + "». Можно брать следующий.";
-      addBtn("Новый термин", "btn btn-primary", nextRound);
-    }
-  }
-
-  function addBtn(label, cls, handler, disabled){
-    var b = document.createElement("button");
-    b.className = cls;
-    b.textContent = label;
-    if (disabled) b.disabled = true;
-    if (handler) b.addEventListener("click", handler);
-    els.actions.appendChild(b);
-  }
-
-  /* ---------------- actions ---------------- */
-  function spin(){
-    if (state.phase !== "ready") return;
-    state.phase = "spinning";
-    render();
-
-    var target = randomTerm(true);
-    var step = 0;
-    var totalSteps = 22;
-    var delay = 45;
-
-    function tick(){
-      if (step >= totalSteps){
-        state.term = target;
-        state.phase = "ready";
-        render();
-        return;
-      }
-      els.termText.textContent = TERMS[Math.floor(Math.random() * TERMS.length)];
-      step++;
-      delay = delay * 1.13;
-      window.setTimeout(tick, delay);
-    }
-    tick();
-  }
-
-  function startResearch(){
-    if (state.phase !== "ready" && state.phase !== "speak-ready") return;
-    clearRunningTimer();
-    state.total = settings.studyMin * 60;
-    state.remaining = state.total;
-    state.phase = "research";
-    render();
-    state.timerId = window.setInterval(function(){
-      state.remaining -= 1;
-      if (state.remaining <= 0){
-        state.remaining = 0;
-        finishResearch();
-        return;
-      }
-      els.stageSub.textContent = formatTime(state.remaining);
-    }, 1000);
-  }
-
-  function finishResearch(){
-    clearRunningTimer();
-    state.phase = "speak-ready";
-    render();
-  }
-
-  function startSpeaking(){
-    clearRunningTimer();
-    state.total = settings.speakSec;
-    state.remaining = state.total;
-    state.phase = "speaking";
-    render();
-    state.timerId = window.setInterval(function(){
-      state.remaining -= 1;
-      if (state.remaining <= 0){
-        state.remaining = 0;
-        finishSpeaking();
-        return;
-      }
-      els.stageSub.textContent = formatTime(state.remaining);
-    }, 1000);
-  }
-
-  function finishSpeaking(){
-    clearRunningTimer();
-    state.phase = "done";
-    render();
-  }
-
-  function nextRound(){
-    state.term = randomTerm(true);
-    state.phase = "ready";
-    render();
-  }
-
-  /* ---------------- settings modal ---------------- */
-  els.gearBtn.addEventListener("click", function(){
-    els.studyMinInput.value = settings.studyMin;
-    els.speakMinInput.value = Math.floor(settings.speakSec / 60);
-    els.speakSecInput.value = settings.speakSec % 60;
-    els.modalOverlay.classList.add("open");
-  });
-  els.modalClose.addEventListener("click", applySettingsAndClose);
-  els.modalOverlay.addEventListener("click", function(e){
-    if (e.target === els.modalOverlay) applySettingsAndClose();
-  });
-  function applySettingsAndClose(){
-    var sm = Math.max(1, Math.min(60, parseInt(els.studyMinInput.value, 10) || 10));
-    var spm = Math.max(0, Math.min(10, parseInt(els.speakMinInput.value, 10) || 0));
-    var sps = Math.max(0, Math.min(59, parseInt(els.speakSecInput.value, 10) || 0));
-    settings.studyMin = sm;
-    settings.speakSec = Math.max(5, spm * 60 + sps);
-    els.modalOverlay.classList.remove("open");
-    if (state.phase === "ready" || state.phase === "speak-ready") render();
-  }
-
-  /* ---------------- init ---------------- */
-  state.term = randomTerm(false);
-  render();
-
-})();
+<title>Erudito — тренажёр эрудиции и кругозора онлайн</title>
+<meta name="description" content="Расширяй кругозор с Erudito. Получи случайную тему, изучи её за несколько минут и объясни своими словами без подсказок. Настраивай таймер и тренируйся бесплатно.">
+<link rel="canonical" href="https://erudito.netlify.app/">
+<meta name="google-site-verification" content="DVBBI-BF0AS7bqOQmeD4bxpj-3Ndmw_NgxgKhJYL74A">
+<meta name="yandex-verification" content="70e0e49a4c249370">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Erudito">
+<meta property="og:title" content="Erudito — тренажёр эрудиции">
+<meta property="og:description" content="Получи случайную тему, изучи её и попробуй объяснить вслух без подсказок.">
+<meta property="og:url" content="https://erudito.netlify.app/">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"Erudito","url":"https://erudito.netlify.app/","inLanguage":"ru"}
 </script>
-</body>
-</html>
+<meta name="theme-color" content="#1b1c1e">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#191a1c;--ink:#eeefea;--muted:#a9aaac;--line:#393a3c;--paper:#e2e1da;--accent:#f0f0f0}
+body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.45 "Segoe UI Variable","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit;color:inherit;max-width:100%}
+button,select{cursor:pointer}
+button{border:none;background:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 4px;color:var(--muted);transition:color .15s,background .15s}
+button:hover{color:var(--ink)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+button:disabled{opacity:.42;cursor:default}
+.sym{width:19px;height:19px;flex-shrink:0}
+#app{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;margin:auto;width:min(90%,1170px)}
+header,nav,footer,.row,.filters,.filter,.controls,.meta{display:flex;align-items:center}
+header,footer,.row{justify-content:space-between}
+header{height:84px;gap:24px}
+.brand{font-size:27px;font-weight:650;letter-spacing:-1.55px;color:var(--ink);padding:0}
+nav{gap:clamp(16px,2.4vw,36px);font-size:15px}
+nav button{padding:0}
+#more{display:none}
+main{width:100%;margin:auto;text-align:center;padding:clamp(18px,4vh,58px) 0}
+#art{margin:0 auto 23px;width:clamp(204px,37vh,345px);max-width:84vw;color:var(--paper)}
+#art svg{width:100%;display:block;overflow:visible}
+#art:empty{display:none}
+h1,h2,h3,p{margin:0}
+.meta{justify-content:center;gap:11px;color:var(--muted);font-size:15px;line-height:1.35;overflow-wrap:anywhere;flex-wrap:wrap}
+.meta b{font-weight:400;display:inline-flex;gap:11px;align-items:center}
+.meta b:before{content:"";display:inline-block;width:3px;height:3px;border-radius:50%;background:#898b90}
+#star{width:38px;min-height:36px;margin:-6px -8px -6px -6px}
+#star[aria-pressed=true] svg{fill:var(--accent);color:var(--accent)}
+h1{font-size:clamp(46px,6.1vw,84px);font-weight:540;line-height:1.09;letter-spacing:-.05em;max-width:17em;margin:12px auto 16px;text-wrap:balance;overflow-wrap:anywhere}
+h1.long{font-size:clamp(34px,5.1vw,66px)}
+h1.xlong{font-size:clamp(31px,4vw,52px)}
+#clock{display:inline-block;font-size:15px;padding:6px 0;min-height:38px;text-wrap:balance}
+#clock span{font-variant-numeric:tabular-nums;color:#d4d5d2;border-bottom:1px dotted #90918f}
+#clock:hover span{color:white;border-color:white}
+.controls{margin:31px auto 0;justify-content:center;gap:clamp(20px,3vw,40px);flex-wrap:wrap}
+.btn{padding:11px 20px;min-height:48px;color:var(--ink);border:1px solid #494b4e;border-radius:5px;font-weight:500;line-height:1.3}
+.primary{min-width:161px;color:var(--bg);background:var(--ink);border-color:transparent;font-weight:600}
+.btn:hover{background:#ffffff0b}
+.primary:hover{color:#141414;background:#fff}
+#spin{font-weight:500;min-height:48px;color:#cecfca}
+#spin:hover{color:white}
+#spin svg{width:21px;height:21px}
+footer{padding:14px 0 24px;color:var(--muted);font-size:14px;gap:12px}
+.filters{gap:21px;min-width:0}
+.filter{position:relative;min-width:0}
+.trigger{gap:5px;padding:0;min-width:0}
+.trigger span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:38ch}
+.trigger .sym{width:16px;height:16px;transition:transform .16s}
+.trigger[aria-expanded=true]{color:var(--ink)}
+.trigger[aria-expanded=true] .sym{transform:rotate(180deg)}
+.trigger:focus-visible{outline:none;text-decoration:underline;text-underline-offset:5px}
+.choices{position:absolute;bottom:calc(100% + 8px);z-index:2;width:min(224px,91vw);
+  overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#555 transparent;
+  background:var(--bg);box-shadow:0 0 0 9px var(--bg),0 0 18px 12px var(--bg);
+  font-size:16px;animation:openList .16s ease-out}
+#categoryMenu{width:min(250px,91vw);display:flex;flex-direction:column;overflow:hidden}
+#categoryList{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;position:relative}
+#categoryDone{flex:none;justify-content:space-between;border-top:1px solid #494a4b;font-weight:600;color:var(--ink);padding:0 10px}
+#categoryDone span{font-size:14px;font-weight:400;color:var(--muted)}
+#categoryDone:focus-visible{outline-offset:-2px}
+#categoryList .choice[aria-selected=false] .roman:empty:after{content:"";width:5px;height:5px;border:1px solid #737476;border-radius:50%}
+.choice{min-height:45px;padding:8px 4px;display:grid;grid-template-columns:26px 1fr 18px;
+  gap:9px;align-items:center;color:#c5c6c5;cursor:pointer;overflow-wrap:anywhere;line-height:1.35}
+.choice+.choice{border-top:1px solid #494a4b}
+.choice .sym{width:18px;height:18px;justify-self:center}
+.roman{font:16px Georgia,"Times New Roman",serif;color:#a6a6a5;display:grid;place-items:center}
+.choice[aria-selected=true],.choice[aria-selected=true] .roman{color:var(--ink)}
+.choice:focus{outline:none}
+.choice:focus-visible{background:#28292b;color:#fff}
+@media(hover:hover){.choice:hover{color:#fff;background:#232426}}
+@keyframes openList{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.choices{animation:none}.trigger .sym{transition:none}}
+@media(max-width:720px),(max-height:680px){
+  #app:has(.choices:not([hidden])) main{opacity:.24;pointer-events:none}
+  footer{position:relative}
+  footer:has(.choices:not([hidden]))::before{
+    content:"";position:absolute;inset:auto 0 100%;height:calc(var(--list-height) + 96px);
+    background:linear-gradient(transparent,var(--bg) 94px);pointer-events:none;
+  }
+}
+#count{font-variant-numeric:tabular-nums;white-space:nowrap}
+#app[data-active=true] footer{visibility:hidden}
+#app[data-active=true] h1{font-size:clamp(30px,4.4vw,56px);margin-bottom:26px}
+#app[data-active=true] .controls{gap:14px}
+.text{color:var(--muted);line-height:1.55;margin:0 auto 19px;max-width:415px;text-wrap:balance}
+.time{font-size:clamp(58px,9vw,100px);font-weight:350;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.track{height:2px;background:var(--line);margin:10px auto 35px;max-width:325px}
+.track div{height:100%;background:var(--ink)}
+.score{display:grid;min-width:164px;gap:6px}
+.score small{font-weight:400;font-size:13px;color:var(--muted)}
+.muted{font-size:14px;color:var(--muted)}
+dialog{background:#242527;color:inherit;max-width:min(93vw,460px);width:100%;padding:clamp(18px,4vw,30px);max-height:88vh;max-height:88dvh;overflow:auto;border:1px solid var(--line);border-radius:8px}
+dialog::backdrop{background:#0009}
+dialog h2{font-size:24px;letter-spacing:-.03em;font-weight:600}
+dialog h3{margin:20px 0 10px;font-size:16px}
+dialog .icon{width:38px}
+.row{gap:10px;overflow-wrap:anywhere}
+dialog .line{border-top:1px solid var(--line);min-height:53px;padding:6px 0}
+dialog .line button{text-align:left;justify-content:flex-start;padding:5px 0;color:var(--ink);overflow-wrap:anywhere;flex:1}
+dialog input,dialog textarea{display:block;width:100%;border:1px solid #55575a;border-radius:4px;padding:9px;background:var(--bg);font-size:16px}
+dialog input[type=number]{width:75px}
+dialog label{margin:14px 0 6px;display:block}
+dialog .btn{margin-top:16px}
+dialog p{margin:13px 0}
+dialog .row b{font-weight:500;font-size:19px}
+#msg{color:var(--accent);font-size:14px}
+#msg:not(:empty){margin-top:14px}
+[hidden]{display:none!important}
+@media(max-width:720px){
+header{height:68px}.brand{font-size:25px}nav{display:none}#more{display:flex;width:44px;color:var(--ink)}#more svg{width:24px;height:24px}
+#app{width:91%}main{padding:16px 0 28px}
+#art{width:min(66vw,31svh,260px);margin-bottom:20px}
+h1{font-size:clamp(36px,10.4vw,56px);margin:14px auto}
+h1.long{font-size:clamp(28px,8.5vw,41px)}
+h1.xlong{font-size:clamp(25px,7.3vw,36px)}
+.meta,#clock{font-size:14px}
+footer{justify-content:center;padding:10px 0 max(env(safe-area-inset-bottom),17px)}
+.filters{gap:16px}#count{display:none}
+.controls{gap:18px;margin-top:24px}
+.btn{min-width:130px;padding:11px 16px}
+#spin{font-size:15px}
+.score{grid-template-columns:1fr auto;width:min(100%,345px);text-align:left}
+}
+@media(max-width:370px){.controls{gap:11px}.filters{gap:10px;font-size:13px}#clock{font-size:13px;gap:4px}.meta{font-size:13px}.btn{min-width:116px}}
+@media(max-height:590px) and (orientation:landscape){header{height:54px}main{padding:10px 0}#art{display:none}footer{padding:5px 0}.controls{margin-top:13px}h1{margin:8px auto;font-size:36px}}
+#app[data-active=true] nav,#app[data-active=true] #more{visibility:hidden}
+#app[data-active=true] footer{display:none}
+#app[data-active=true] main{padding-bottom:max(72px,9vh)}
+audio{display:block;width:min(100%,360px);margin:0 auto 6px}
+.text small{display:block;max-width:330px;margin:6px auto}
+#warn{color:var(--ink);text-align:center;padding:8px;font-size:14px}
+input[type=checkbox]{accent-color:var(--paper);width:18px;height:18px;vertical-align:middle}
+#voice a{color:inherit;font-size:14px}
+#voice{margin-bottom:20px}
+@media(max-width:720px){.filters{max-width:100%}.filter:last-child{flex-shrink:0}.trigger span{white-space:normal;overflow-wrap:anywhere;max-width:100%}#app[data-active=true] main{padding-bottom:38px}}
+@media(max-height:590px) and (orientation:landscape){#app[data-active=true] main{padding-bottom:12px}.time{font-size:42px}.track{margin:4px auto 8px}#app[data-active=true] h1{font-size:27px;margin:5px auto 12px}}
+</style></head>
+<body><div id="app">
+<header>
+<button class="brand" data-do="home">Erudito</button>
+<nav><button data-do="sets">Мои наборы</button><button data-do="fav">Избранное</button><button data-do="review" id="review">Повторение</button><button data-do="stats">Статистика</button></nav>
+<button id="more" data-do="more" aria-label="Меню"><svg class="sym" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 8H22M2 16H22"/></svg></button>
+</header>
+<div role="status" id="warn" hidden></div>
+<main><figure id="art" aria-hidden="true"></figure><section id="copy"></section></main>
+<footer><div class="filters">
+  <div class="filter">
+    <button class="trigger" aria-haspopup="listbox" aria-controls="categoryList" aria-expanded="false"><span id="catName"></span></button>
+    <div class="choices" id="categoryMenu" hidden>
+      <div id="categoryList" role="listbox" aria-label="Категории" aria-multiselectable="true"></div>
+      <button id="categoryDone">Готово <span id="categoryTotal" aria-live="polite"></span></button>
+    </div>
+    <select id="category" hidden></select>
+  </div>
+  <div class="filter">
+    <button class="trigger" aria-haspopup="listbox" aria-controls="levelList" aria-expanded="false"><span id="levelName"></span></button>
+    <div class="choices" id="levelList" role="listbox" aria-label="Сложность" hidden></div>
+    <select id="level" hidden></select>
+  </div>
+</div><span id="count"></span></footer>
+<dialog id="dialog"></dialog></div>
+<script>
+'use strict';
+const names=["Иллюзия конца истории","Заблуждение прокурора","Парадокс Симпсона","Эффект страуса","Эффект Бена Франклина","Очки Шеллинга","Война на истощение","Эффект деноминации","Компромиссный эффект","Домашний денежный эффект","Эффект вклада (эндаумент-эффект)","Эффект ИКЕА","Ошибка невозвратных затрат","Эффект привязки","Эффект фрейминга","Неприятие потерь","Смещение статус-кво","Эффект нулевого риска","Гиперболическое дисконтирование","Правило пика и конца","Эффект приманки","Иллюзия правды от повторения","Эффект прожектора","Проклятие знания","Ошибка планирования","Смещение оптимизма","Смещение негативности","Гипотеза справедливого мира","Эгоцентрическая ошибка атрибуции","Ошибка деятеля и наблюдателя","Внутригрупповой фаворитизм","Эффект гомогенности чужой группы","Теория реактивного сопротивления","Техника «нога в двери»","Техника «дверью в лицо»","Принцип социального доказательства","Норма взаимности","Эффект простого предъявления","Ошибка поддержки выбора","Иллюзия контроля","Эффект сверхуверенности","Эффект Даннинга — Крюгера","Синдром самозванца","Эффект плацебо","Эффект ноцебо","Эффект Хоторна","Эффект Пигмалиона","Эффект ореола","Эффект рогов","Эффект контраста","Эффект первичности","Эффект недавности","Эффект последовательных позиций","Эффект Зейгарник","Эффект фон Ресторфф","Эффект бумеранга в убеждении","Эффект Стрейзанд","Эффект Манделы","Феномен Баадера — Майнхоф","Число Данбара","Закон Паркинсона","Принцип Питера","Бритва Хэнлона","Закон Гудхарта","Закон Кэмпбелла","Критика Лукаса","Эффект кобры","Синдром варёной лягушки","Принцип Ширки","Эффект воздушного шарика (проблема сжатия)","Эффект кнута в цепях поставок","Парадокс бережливости","Парадокс Джевонса","Эффект подражания толпе","Эффект сноба","Сетевой эффект","Проклятие победителя","Тюльпановая лихорадка","Голландская болезнь","Ресурсное проклятие","Дилемма Триффина","Трилемма Манделла","Равновесие Нэша","Охота на оленя","Игра в цыплёнка","Игра с нулевой суммой","Ультиматум-игра","Игра диктатора","Игра многоножки","Битва полов","Дилемма добровольца","Стратегия «око за око»","Парадокс дня рождения","Проблема Монти Холла","Ошибка выжившего","Регрессия к среднему","Экологическая ошибка","Парадокс Берксона","Феномен Уилла Роджерса","Ошибка меткого стрелка из Техаса","Проблема множественных сравнений","Смещение отбора","Смещение публикаций","Парадокс инспекции","Парадокс дружбы","Корабль Тесея","Проблема вагонетки","Мозг в колбе","Китайская комната","Земля-двойник","Апории Зенона","Буриданов осёл","Парадокс кучи","Проблема Геттиера","Парадокс Ньюкома","Пари Паскаля","Парадокс дедушки","Парадокс Ферми","Парадокс всемогущества","Машина переживаний","Занавес неведения","Теория домино","Ловушка Фукидида","Теория великого человека","Циклическая теория истории","Мальтузианская ловушка","Железный закон олигархии","Окно Овертона","Теория разбитых окон","Гипотеза чёрного лебедя","Эффект Линди","Принцип Парето","Эффект Матфея","Эффект Рашомон","Комплекс Кассандры","Комплекс Наполеона","Синдром Питера Пэна","Комплекс мессии","Парадокс изобилия выбора","Эффект ряби","Эффект домино","Эффект бабочки","Ошибка разбитого окна","Страх упустить выгоду","Эффект ложного консенсуса","Эффект генерации","Фундаментальная ошибка атрибуции","Эффект спящего","Феномен диффузии ответственности","Транстеоретическая модель изменений"];
+const $=id=>document.getElementById(id);
+const paths={fav:'M6 3H18V21L12 17L6 21Z',settings:'M3 7H8M12 7H21M3 17H13M17 17H21M12 7a2 2 0 1 1-4 0a2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0a2 2 0 1 1 4 0',down:'M6 9L12 15L18 9',spin:'M3 6H5C11 6 13 18 18 18H21M17 14L21 18L17 22M3 18H5Q8 18 10 14M14 9Q16 6 18 6H21M17 2L21 6L17 10',go:'M4 12H20M14 6L20 12L14 18',again:'M3 11A9 9 0 1 1 5 18M3 4V11H10M12 7V12L15 14',clock:'M21 13A9 9 0 1 1 3 13A9 9 0 1 1 21 13M12 13V8M9 1H15',mic:'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0ZM5 11a7 7 0 0 0 14 0M12 18v4M9 22h6',x:'M5 5L19 19M5 19L19 5',book:'M12 6Q7 3 2 4V18Q7 17 12 20Q17 17 22 18V4Q17 3 12 6V20',check:'M4 12L10 18L20 6'};
+function icon(k){return '<svg class="sym" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'}
+function repeat(n,f){return Array.from({length:n},(_,i)=>f(i)).join('')}
+function svg(w,h,body){return '<svg viewBox="0 0 '+w+' '+h+'" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">'+body+'</svg>'}
+function ship(){
+const sail='M154 96 Q249 89 352 67 Q314 142 359 207 Q250 199 137 229 Q111 154 154 96Z';
+return svg(500,400,`
+<defs><clipPath id="sail"><path d="${sail}"/></clipPath></defs>
+
+<g opacity=".36" stroke-width=".8"><path d="M37 301H470M19 308H401M110 315H487M400 296h38m-19-7h34M32 290h64M52 284h35"/>${repeat(34,i=>'<path d="M'+(26+i*31%411)+' '+(311+i*7%43)+'h'+(9+i*31%46)+'"/>')}</g>
+<g stroke-width="1.6"><path d="M73 275L245 51L419 270 M105 271L249 60L399 276M244 44L261 272M248 44L265 272M150 98L237 57M353 68L247 50M138 227L78 269M359 206L406 269"/>
+<path stroke-width="5" d="M139 98Q260 88 365 64"/>
+<path fill="currentColor" d="M246 47Q211 30 180 53L197 52L183 62Q219 44 247 57Z"/>
+<path d="${sail}" stroke-width="2.2" fill="var(--bg)"/>
+<g clip-path="url(#sail)">
+${repeat(75,i=>'<path d="M'+(143+i*3)+' 70q-'+(54-i*.18)+' 70 -'+(12-i*.18)+' 166" stroke-width="'+(i%8===0?1.5:i<11||i>62?.75:.18)+'"/>')}
+${repeat(19,i=>'<path d="M113 '+(183+i*2.9)+' Q224 '+(153+i*3.1)+' 369 '+(161+i*2.9)+'" stroke-width="'+(.16+i*.031)+'"/>')}
+<path d="M120 144Q227 139 365 107M117 149Q227 144 365 112" stroke-width=".65"/>
+<g transform="translate(224 149) rotate(-8)" fill="currentColor" stroke="none">${repeat(16,i=>'<path transform="rotate('+i*22.5+')" d="M0 -'+(i%2?25:34)+'L3 -9L0 -5L-3 -9Z"/>')}<circle r="5"/></g></g>
+<path d="M61 265Q123 284 422 261L407 294L117 303Z" fill="var(--bg)"/>
+${repeat(25,i=>'<path d="M'+(107+i*12)+' 270v17" stroke-width="2"/>')}
+<path stroke-width="3" d="M78 262Q222 284 424 254M90 251Q210 276 405 248"/>
+<path fill="currentColor" d="M48 223C38 276 88 320 144 323L365 320Q387 319 405 303L473 294L435 285L457 239L425 259Q259 300 110 275Q62 265 60 224L87 225L65 213L44 214Z"/>
+<g stroke="var(--bg)" stroke-width="1.5"><path d="M59 248Q105 323 432 271M85 285Q169 327 436 288M124 313L390 305"/>
+<path d="M381 288Q398 272 413 280Q401 293 381 288Z" fill="var(--bg)"/><circle cx="398" cy="283" r="4" fill="currentColor" stroke="none"/></g>
+${repeat(14,i=>'<g transform="translate('+(114+19*i)+' '+(273+Math.sin(i*.22)*8-i*.8)+')"><circle r="8" fill="var(--bg)"/><circle r="5.6" fill="currentColor"/><circle r="2" fill="var(--bg)" stroke="none"/></g>')}
+${repeat(16,i=>'<path d="M'+(146+14*i)+' '+(291+Math.sin(i*.21)*6-i*.5)+'l-45 42 -8 3 4-7Z" stroke-width="1.6" fill="var(--bg)"/>')}
+<path d="M407 252Q425 216 456 209L448 225L460 219L456 240L431 253Z" fill="currentColor"/>
+</g>
+${repeat(9,i=>'<path d="M'+(16+i*21%96)+' '+(320+i*5.7)+'q14 -5 28 0t28 0'.trimEnd()+' '+('t28 0 ').repeat(14-i)+'" stroke-width="'+(i%3===0?1.65:.7)+'"/>')}
+<path d="M65 130q11-4 19 6q6-12 21-12M37 157q10-2 17 4q6-9 13-9M391 57q10-1 16 6q6-9 15-9" stroke-width="2"/>
+`)}
+const motifs=[
+'clock','scales','graph','eye','hands','target','knight','coins','scales','coins',
+'box','box','coins','anchor','frame','coins','anchor','target','clock','wave',
+'hook','echo','lamp','book','clock','sun','moon','scales','mirror','mirror',
+'people','people','arrow','door','door','people','hands','eye','scales','dice',
+'mirror','graph','mask','pill','pill','eye','mirror','sun','mask','moon',
+'flag','clock','graph','clock','flag','arrow','echo','people','eye','people',
+'clock','ladder','blade','target','target','graph','snake','heat','ladder','wave',
+'wave','coins','heat','people','mask','web','trophy','flower','coins','coins',
+'scales','triangle','knight','target','knight','dice','scales','coins','ladder','knight',
+'people','mirror','cake','door','target','graph','graph','graph','ladder','target',
+'dice','graph','book','clock','web','ship','rail','jar','door','orbit',
+'arrow','scales','sand','book','box','dice','clock','orbit','scales','mask',
+'frame','domino','knight','flag','clock','graph','ladder','frame','frame','swan',
+'clock','graph','coins','eye','lamp','ladder','moon','mask','scales','wave',
+'domino','wings','frame','clock','people','book','mirror','moon','people','ladder'
+];
+const pictures={
+clock:'M-75 0a75 75 0 1 0 150 0a75 75 0 1 0-150 0M-67 0a67 67 0 1 0 134 0a67 67 0 1 0-134 0M0-57v6M57 0h-6M0 57v-6M-57 0h6M-34-27L0 0L42-35M-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0M-11-76v-9h22v9',
+scales:'M-65 76H65L48 68H-48ZM-20 67L-4 56V-52H4V56L20 67M0-51V-77L-8-62L0-56L8-62ZM-105-24L105-58M-98-25L-133 41H-63ZM97-56L61 10H133ZM-133 41Q-98 92-63 41M61 10Q97 62 133 10M-111 50H-85M82 21H112',
+graph:'M-97-61V68H112M-82 68V46H-59V68M-35 68V23H-12V68M12 68V0H35V68M59 68V-35H82V68M-91 27L-34-3L-9 5L93-76L69-72M93-76L88-52',
+eye:'M-126 0Q0-117 126 0Q0 117-126 0ZM-126-10Q-9-132 117-19M-53 53Q-3 77 51 55M-49 0a49 49 0 1 0 98 0a49 49 0 1 0-98 0M-25 0a25 25 0 1 0 50 0a25 25 0 1 0-50 0M-91-30l-11-16M-61-48l-8-18M-30-56l-4-21M0-59v-21M30-56l4-21M61-48l8-18M91-30l11-16',
+mirror:'M-51-20a51 62 0 1 0 102 0a51 62 0 1 0-102 0M-44-20a44 55 0 1 0 88 0a44 55 0 1 0-88 0M-6 42L-10 79Q0 95 10 79L6 42M-26 1L11-47M-14 3L22-45M-60-45h-27M-74-58v26M67 2h22M78-9v22',
+coins:'M-103 40v20a49 15 0 0 0 98 0V40M-103 40a49 15 0 1 0 98 0a49 15 0 1 0-98 0M-97 48v18M-87 52v18M-80 54v18M-73 55v18M-66 55v18M-54 55v19M-7 32Q-25-40 20-67Q80-97 105-15Q125 58 70 72Q24 82-2 44M6-4C-19-78 67-96 92-12C116 67 31 94 6-4ZM39-37L59 36M22-14L57-25M32 13L67 2',
+hands:'M-140-24L-105-46L-43 30L-80 56L-140-24M-94-35L-45-48L-8-39M-48 22L5 61Q25 72 26 55Q46 66 47 45Q68 57 66 33Q91 40 77 20L19-21L-9 2Q-53 25-35-9L-4-41Q20-63 65-42L93-36M83 11L110-23M26 55L0 36M47 45L17 23M66 33L33 9M91-41L117-58L150-11L127 9Z',
+target:'M-78 0a78 78 0 1 0 156 0a78 78 0 1 0-156 0M-56 0a56 56 0 1 0 112 0a56 56 0 1 0-112 0M-33 0a33 33 0 1 0 66 0a33 33 0 1 0-66 0M-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0M0 0L110-64L129-62L104-47L83-48L91-68L120-85L110-64M7-18L0 0L24 0',
+knight:'M-63 79H63V65H-63ZM-52 65V52H52V65M-43 52Q-42 30-10-14L-51 9L-72-6L-31-59L-32-82L-10-68L6-80L9-65Q82-42 44 52ZM7-55Q59-36 37 40M-32-32l9-4M-64-4l9-1M-42 43H43',
+box:'M-85-39L8-77L88-43L-4-5ZM-85-39V39L-4 80L88 43V-43M-4-5V80M-53-24L42-62M36-21V19L56 11V-29L-28-62L-47-54ZM-73 22l32 17M-73 31l32 17',
+anchor:'M-17-66a17 17 0 1 0 34 0a17 17 0 1 0-34 0M-5-49L-8 60Q-63 55-84 10L-62 6L-99-9L-94 32L-85 21Q-53 74 0 83Q53 74 85 21L94 32L99-9L62 6L84 10Q63 55 8 60L5-49M-48-27H48V-18H-48Z',
+frame:'M-102-67H102V67H-102ZM-94-59H94V59H-94ZM-102-67L-94-59M102-67L94-59M-102 67L-94 59M102 67L94 59M0-59V59M-94 0H94M-57-18l29-30M-48-16l19-20M39 42l27-31M49 44l19-22',
+wave:'M-136 35Q-63 54-19-20Q33-97 95-28Q30-43 35 14T138 47M-112 45Q-37 52 3-19Q19-49 55-45M-107 54Q-45 63-4 14Q16-22 23-19Q-20 62 74 52M-119 63h218M-68 73H42M91-40l12-12M107-27l20-4',
+hook:'M22-76a8 8 0 1 0 16 0a8 8 0 1 0-16 0M26-68V22C26 84-52 69-52 14L-34 22L-57-20C-104 105 36 115 36 21V-68ZM23-55H39M23-50H39M23-45H39M23-40H39',
+echo:'M-30-28Q6-68 38-28T-6 11Q-19 18-21 49T9 50M-57-39Q-12-114 51-59Q92-12 29 22L17 55Q5 90-26 72L-41 38M-78-11Q-97 5-78 21M-96-25Q-129 5-96 35M-116-41Q-163 5-116 51',
+lamp:'M-20 38C-20 12-55 1-55-29C-55-100 55-100 55-29C55 1 20 12 20 38ZM-19 46H19M-19 55H19M-19 64H19M-12 72Q0 91 12 72M-7 38L-16-18L0-5L16-18L7 38M-75-22H-95M75-22H95M64-55L84-68M-64-55L-84-68M65 11L86 21M-65 11L-86 21',
+book:'M0-39Q-49-69-104-52V56Q-45 42 0 71Q45 42 104 56V-52Q49-69 0-39V71M-104-43L-115-40V67Q-53 55 0 71Q53 55 115 67V-40L104-43M-89-32Q-51-45-17-24M-89-15Q-51-28-17-7M-89 2Q-51-11-17 10M17-24Q56-45 89-32M17-7Q56-28 89-15M17 10Q56-11 89 2M17 27Q56 6 76 16',
+moon:'M34-74C-106-92-78 115 66 58Q-45 43 34-74ZM51-33v39M32-14H70M87 7V27M77 17H97',
+sun:'M-51 0a51 51 0 1 0 102 0a51 51 0 1 0-102 0M-43 0a43 43 0 1 0 86 0a43 43 0 1 0-86 0',
+door:'M-85 69V-70H63V69M-74 69V-59H53V69M-74-59L13-41V80L-74 69ZM-104 69H99M-9 15a5 5 0 1 0 10 0a5 5 0 1 0-10 0M-57 54V-42L-3-31V-9',
+dice:'M-71-41L8-81L79-44L0-6ZM-71-41V38L0 78L79 42V-44M0-6V78',
+mask:'M-66-58Q0-92 66-58C76 110-76 110-66-58ZM-50-22Q-27-37-15-13Q-32-4-50-22ZM50-22Q27-37 15-13Q32-4 50-22ZM-28 15Q0 66 28 15Q0 33-28 15ZM0-15L-6 7H6',
+pill:'M-76 5L2-66C47-101 111-38 68 4L-9 73C-53 106-119 42-76 5ZM-38-30L31 37M-64 8L-38-16M-65 19L-31-10M-68 33L-23-4M-64 44L-15 3M-57 51L-7 10M-49 59L1 17M-41 66L9 24',
+flag:'M-51 78V-76M-46 78V-76M-46-64C12-101 21-21 88-64V5C20 52 12-28-46 7ZM-76 79H-23M-45-22Q-24-36-5-24',
+ladder:'M-66 79L9-78H22L-53 79ZM-20 79L55-78H68L-7 79ZM-45 61H-12M-34 39H-1M-23 17H10M-12-5H21M-1-27H32M10-49H43',
+rail:'M-102 80L-15-77M-43 80L0-77M-6-10L96 78M-21 3L46 78M-100 58L-42 58M-86 35L-35 35M-66 9L-28 9M-52-16H-21M-39-36H-13M-29-53H-9M50 46L25 61M23 17L4 33',
+orbit:'M-65 0a65 65 0 1 0 130 0a65 65 0 1 0-130 0M-62-14C-205 63 -110 83 11 27S158-72 60-32M-59 13C-137 63 18 32 68-14Q135-61 61-28M79-63h27M92-76v26',
+domino:'M-110-58H-63V49H-110ZM-110-6H-63M-52-57L-7-65L13 43L-32 51ZM-43-4L2-12M15-38L54-60L108 35L69 57ZM42 9L81-13M-78-27h-4M-98 14h5M-85 31h5M-24-26h-4M-16 20h4M47-25h4M76 22h3',
+wings:'M0 1C-172-205-133 10-63 7C-145 60-37 119 0 12C37 119 145 60 63 7C133 10 172-205 0 1ZM0 1L-14-38M0 1L14-38M0 2L-96-46M0 2L96-46M0 9L-69 54M0 9L69 54M-63 7L63 7',
+flower:'M0 77V-5M-1 67Q-70 57-74 8Q-10 15-1 67ZM0 57Q42 55 68-11Q15 6 0 57ZM0-5Q-55 2-52-76Q-6-55 0-5Q43-8 51-72Q15-60 0-5ZM-26-57L-3-84L21-55',
+sand:'M-54-78H54V-69H-54ZM-54 68H54V77H-54ZM-44-69C-42 26 42-26 44 68M44-69C42 26-42-26-44 68M-34-41Q0 7 34-41ZM-41 64L0 39L41 64M0 3V34',
+people:'M-21-26a21 21 0 1 1 42 0a21 21 0 1 1-42 0M-47 60Q-41-38 0 1Q41-38 47 60ZM-88-22a17 17 0 1 1 34 0a17 17 0 1 1-34 0M-50 7Q-104-24-112 46H-54M88-22a17 17 0 1 0-34 0a17 17 0 1 0 34 0M50 7Q104-24 112 46H54',
+cake:'M-84-3Q0-31 84-3V59Q0 88-84 59ZM-84-3Q0 27 84-3M-84 30Q0 58 84 30M-5-44H6V-3H-5ZM0-50Q-22-56 2-80Q19-52 0-50Z',
+triangle:'M0-81L-95 71H95ZM0-58L-71 56H71Z',
+arrow:'M-117 4H94M69-12L114 4L69 19L83 4ZM-93 3L-116-15H-79L-56 4L-79 22H-116L-93 4M-45-32H48M-76 40H-9',
+web:'M-90-34L23-73L100 12L37 74L-79 48ZM-90-34L37 74L23-73L-79 48L100 12L-90-34',
+jar:'M-52-70H52V-58H-52ZM-40-58L-63-31V61Q0 86 63 61V-31L40-58ZM-62-17Q0-1 62-17M-39 13Q-54 32-22 39Q-8 57 5 31Q39 46 41 16Q41-8 22-4Q10-27-12-8Q-43-10-39 13M0 27V-6',
+swan:'M-114 51Q-25 68 71 50Q126 8 66-4Q34-13 59-46Q95-79 125-40Q113-91 68-77C13-56 6-22 35 14Q0-17-49 2L-97-8Q-72 63 43 34M-87 68H95M-37 79H65',
+trophy:'M-52-70H52Q52 10 6 22V54L42 68V76H-42V68L-6 54V22Q-52 10-52-70ZM-52-55H-91Q-79-4-33-4M52-55H91Q79-4 33-4M-19 31H19',
+snake:'M-91 65C112 104 137 20 15 41C-100 59-57 7 14 16C58 16 0-9 2-38Q9-94 68-63L87-45L40-44C7-10 137 47 27 59L-31 61M54-58h4M86-44l25 9 13-9M111-35l6 9',
+blade:'M-108 18L41-34L97-15L21 8L4-2L-85 41ZM-96 18L-85 28L-22 6M41-34L6-43L-48-24L-44-10',
+heat:'M-23 14V-55A23 23 0 0 1 23-55V14A39 39 0 1 1-23 14ZM0-44V35M-16 40a16 16 0 1 0 32 0a16 16 0 1 0-32 0M39-50H64M39-30H54M39-10H64'
+};
+function art(){
+let k=motifs[names.indexOf(item.name)]||'book';
+if(k==='ship')return ship();
+let detail='';
+if(k==='dice')detail=[[0,-42],[-53,-10],[-18,39],[-36,15],[19,4],[19,40],[58,-14],[58,22]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="5" fill="currentColor"/>').join('');
+if(k==='sun'||k==='eye')detail=repeat(k==='sun'?32:45,i=>'<path transform="rotate('+(i*(k==='sun'?11.25:8))+')" d="M0 -'+(k==='sun'?58:30)+'v-'+(k==='sun'?i%2?14:28:13)+'" stroke-width="1.3"/>');
+return svg(360,216,'<g transform="translate(180 105)"><path d="'+pictures[k]+'" stroke-width="2.7"/>'+detail+'</g>')
+}
+const cats=['Психология','Экономика','Теория игр','Статистика','Философия','Общество'];
+const levels=['Начальный','Средний','Сложный','Экспертный'];
+function category(n){
+if(n===6||n===7||n>=83&&n<=92)return 2;
+if(n===2||n===3||n>=93&&n<=105)return 3;
+if(n>=106&&n<=121||n===63)return 4;
+if(n>=8&&n<=19||n===21||n>=71&&n<=82||[66,67,126,132,143].includes(n))return 1;
+if(n>=60&&n<=70||n>=122&&n<=134||[57,140,141,142].includes(n))return 5;
+return 0}
+const complex=[2,3,6,7,19,29,30,31,32,33,46,53,56,59,64,65,66,69,70,71,72,73,77,79,80,81,82,83,89,91,94,96,97,98,99,101,103,104,109,110,111,113,114,115,119,121,123,125,126,127,130,131,142,147,148,150];
+const expert=[3,19,53,66,71,81,82,89,97,98,101,104,110,114,115,125,150];
+const easy=[4,5,12,16,23,25,26,27,34,36,37,43,44,45,48,50,57,58,61,63,68,74,78,85,86,92,95,107,112,117,124,128,129,132,136,137,139,141,144];
+let all=names.map((name,i)=>({name,cat:cats[category(i+1)],level:levels[expert.includes(i+1)?3:complex.includes(i+1)?2:easy.includes(i+1)?0:1]}));
+// Категория, сложность, иллюстрация и название. Порядок задаёт ID в сохранённых тренировках.
+const additional=[
+  [0,0,"eye","Слепота невнимания"],
+  [0,0,"mirror","Эффект Струпа"],
+  [0,1,"book","Эффект интервалов"],
+  [0,0,"book","Эффект тестирования"],
+  [0,1,"eye","Эффект дезинформации в памяти"],
+  [0,1,"mirror","Слепота к изменениям"],
+  [0,0,"echo","Эффект коктейльной вечеринки"],
+  [0,1,"mask","Когнитивный диссонанс"],
+  [0,1,"people","Эксперименты Аша о конформизме"],
+  [0,1,"ladder","Выученная беспомощность"],
+  [0,0,"cake","Зефирный эксперимент"],
+  [0,1,"people","Эффект социальной фасилитации"],
+  [0,0,"hands","Эффект социальной лености"],
+  [0,1,"lamp","Иллюзия глубины объяснения"],
+  [0,1,"trophy","Эффект сверхоправдания"],
+  [0,2,"echo","Эффект Мак-Гурка"],
+  [0,1,"hands","Иллюзия резиновой руки"],
+  [0,1,"mask","Эффект ложной уникальности"],
+  [0,1,"graph","Гедоническая беговая дорожка"],
+  [0,1,"book","Эффект Барнума"],
+  [0,2,"clock","Эксперимент Либета"],
+  [0,0,"frame","Склонность к подтверждению"],
+  [0,0,"lamp","Эвристика доступности"],
+  [0,2,"scales","Ошибка конъюнкции (задача о Линде)"],
+  [0,1,"mirror","Слепое пятно предубеждений"],
+  [0,2,"graph","Закон Йеркса — Додсона"],
+  [0,1,"box","Задача Дункера со свечой"],
+  [0,1,"door","Эффект дверного проёма"],
+  [0,2,"eye","Эффект превосходства изображения"],
+  [0,1,"moon","Парадокс белого медведя"],
+  [0,2,"mirror","Иллюзия прозрачности"],
+  [0,0,"clock","Эффект возвратного пути"],
+  [0,1,"jar","Эффект установки в задаче с кувшинами"],
+  [0,3,"eye","Эксперименты Сперри с расщеплённым мозгом"],
+  [0,1,"hands","Эксперимент Милгрэма"],
+  [1,1,"coins","Парадокс воды и алмазов"],
+  [1,2,"graph","Парадокс Гиффена"],
+  [1,1,"trophy","Эффект Веблена"],
+  [1,1,"box","Рынок «лимонов» Акерлофа"],
+  [1,1,"mask","Проблема морального риска"],
+  [1,1,"coins","Закон Грешема"],
+  [1,2,"graph","Модель банковской паники Даймонда — Дибвига"],
+  [1,2,"sand","Ловушка ликвидности"],
+  [1,2,"graph","Кривая Лаффера"],
+  [1,2,"clock","Болезнь издержек Баумоля"],
+  [1,0,"coins","Денежная иллюзия"],
+  [1,1,"hands","Проблема принципала и агента"],
+  [1,2,"graph","Эффект вытеснения частных инвестиций"],
+  [1,3,"graph","Парадокс производительности Солоу"],
+  [1,1,"coins","Эффект храповика в потреблении"],
+  [1,1,"people","Проблема безбилетника"],
+  [1,2,"ship","Парадокс Леонтьева"],
+  [1,2,"ladder","Ловушка среднего дохода"],
+  [1,1,"door","Ловушка бедности"],
+  [1,0,"box","Эффект нулевой цены"],
+  [1,2,"coins","Эффект Кантийона"],
+  [1,2,"graph","Загадка премии за риск по акциям"],
+  [1,1,"coins","Эффект губной помады"],
+  [1,2,"web","Эффект колеи в экономике"],
+  [1,1,"coins","Дилемма «пушки или масло»"],
+  [2,0,"hands","Дилемма заключённого"],
+  [2,1,"people","Игра в общественное благо"],
+  [2,1,"target","Игра «Орлянка» и смешанные стратегии"],
+  [2,2,"coins","Аукцион Викри"],
+  [2,1,"ladder","Долларовый аукцион Шубика"],
+  [2,1,"people","Конкурс красоты Кейнса"],
+  [2,2,"ship","Сжигание мостов в теории игр"],
+  [2,2,"mask","Сигнальная игра Спенса"],
+  [2,3,"door","Парадокс сетевых магазинов"],
+  [2,1,"rail","Парадокс Браеса"],
+  [2,2,"people","Задача о баре Эль-Фароль"],
+  [2,0,"cake","Игра «Дели и выбирай»"],
+  [2,2,"hands","Задача об устойчивых браках"],
+  [2,2,"dice","Парадокс Паррондо"],
+  [2,3,"flag","Игра полковника Блотто"],
+  [2,2,"clock","Игра Рубинштейна о разделе пирога"],
+  [2,1,"box","Дилемма путешественника"],
+  [2,1,"hands","Игра на доверие"],
+  [2,1,"people","Модель Хотеллинга (два продавца мороженого)"],
+  [2,2,"knight","Игра «Ястребы и голуби»"],
+  [3,0,"dice","Ошибка игрока"],
+  [3,1,"target","Парадокс ложноположительных результатов"],
+  [3,1,"sun","Ложная корреляция"],
+  [3,1,"clock","Задача о совпадении шляп"],
+  [3,2,"graph","Парадокс Линдли"],
+  [3,2,"graph","Закон Бенфорда"],
+  [3,1,"box","Парадокс двух конвертов"],
+  [3,1,"clock","Задача о секретаре"],
+  [3,2,"dice","Санкт-Петербургский парадокс"],
+  [3,2,"moon","Парадокс спящей красавицы"],
+  [3,1,"dice","Задача о разорении игрока"],
+  [3,1,"people","Парадокс двух детей"],
+  [3,0,"people","Закон малых чисел Канемана и Тверски"],
+  [3,2,"target","Задача о немецких танках"],
+  [3,3,"triangle","Парадокс Бертрана о случайной хорде"],
+  [3,2,"target","Парадокс Лорда"],
+  [3,1,"trophy","Феномен «горячей руки»"],
+  [3,2,"dice","Задача коллекционера купонов"],
+  [3,1,"dice","Парадокс де Мере"],
+  [3,2,"box","Парадокс коробок Бертрана"],
+  [4,0,"eye","Аллегория пещеры Платона"],
+  [4,1,"mask","Кольцо Гига"],
+  [4,1,"scales","Дилемма Евтифрона"],
+  [4,2,"book","Парадокс Менона"],
+  [4,1,"clock","Вечное возвращение Ницше"],
+  [4,1,"ladder","Миф о Сизифе у Камю"],
+  [4,2,"clock","Аргумент Эпикура о смерти"],
+  [4,1,"target","Проблема моральной удачи"],
+  [4,1,"door","Дилемма Канта об убийце у двери"],
+  [4,1,"hands","Тонущий ребёнок Питера Сингера"],
+  [4,3,"people","Проблема неидентичности Парфита"],
+  [4,1,"mirror","Принц и сапожник Локка"],
+  [4,2,"door","Парадокс телепортации Парфита"],
+  [4,1,"book","Комната Мэри"],
+  [4,2,"mask","Философский зомби"],
+  [4,1,"eye","Проблема других сознаний"],
+  [4,1,"swan","Парадокс воронов Гемпеля"],
+  [4,0,"blade","Бритва Оккама"],
+  [4,0,"echo","Парадокс лжеца"],
+  [4,1,"flag","Парадокс терпимости"],
+  [4,2,"scales","Гильотина Юма"],
+  [4,2,"sand","Парадокс неожиданной казни"],
+  [4,1,"box","Жук в коробке Витгенштейна"],
+  [4,2,"door","Парадокс отеля Гильберта"],
+  [4,1,"mirror","Парадокс парикмахера"],
+  [5,1,"people","Спираль молчания"],
+  [5,2,"mask","Фальсификация предпочтений"],
+  [5,1,"web","Эффект эхо-камеры"],
+  [5,1,"eye","Эффект третьего лица в СМИ"],
+  [5,1,"people","Феномен моральной паники"],
+  [5,1,"hands","Сила слабых связей"],
+  [5,0,"web","Теория шести рукопожатий"],
+  [5,1,"flag","Эффект сплочения вокруг флага"],
+  [5,1,"people","Эффект групповой поляризации"],
+  [5,1,"rail","Парадокс Доунса — Томсона"],
+  [5,2,"web","Модель сегрегации Шеллинга"],
+  [5,1,"people","Трагедия общин"],
+  [5,3,"scales","Теорема о невозможности Эрроу"],
+  [5,2,"graph","Парадокс Кондорсе"],
+  [5,1,"hands","Парадокс голосования Даунса"],
+  [5,1,"book","Эффект установления повестки дня"],
+  [5,1,"people","Парадокс Абилина"],
+  [5,1,"eye","Эффект паноптикума"],
+  [5,1,"ladder","Закон тривиальности Паркинсона"],
+  [5,0,"clock","Закон Мёрфи"],
+  [5,1,"web","Закон Меткалфа"],
+  [5,2,"people","Закон Брукса"],
+  [5,1,"hands","Дилемма безопасности в международных отношениях"],
+  [5,0,"domino","Теорема Томаса"],
+  [5,1,"mask","Плюралистическое невежество"]
+];
+for(const [c,l,m,name] of additional){
+  names.push(name);motifs.push(m);
+  all.push({name,cat:cats[c],level:levels[l]});
+}
+let item=all[105],pool=all,starred=new Set(),history=[],sets=[],reviews=new Map(),phase='ready',minute=10,seconds=180,timer,deadline,roundTime=0,duration=0,record=false;
+const d=$('dialog'),copy=$('copy'),cat=$('category'),level=$('level');
+// В хранилище попадают только данные тренировки, без звука.
+const storageKey='erudito.training.1';
+function storageError(){
+  $('warn').hidden=false;
+  $('warn').textContent='Браузер не смог сохранить данные. Изменения могут пропасть после перезагрузки.';
+}
+function saveData(){
+  const topics=all.concat(sets.flatMap(s=>s.items));
+  const ids=new Map(topics.map((t,i)=>[t,i]));
+  const state={
+    minute,seconds,sets,builtInCount:all.length,
+    stars:[...starred].map(t=>ids.get(t)),
+    repeats:[...reviews].map(([t,v])=>[ids.get(t),v]),
+    rounds:history.map(h=>[ids.get(h.item),h.time,h.grade,h.date])
+  };
+  try{localStorage.setItem(storageKey,JSON.stringify(state))}
+  catch{storageError()}
+}
+function loadData(){
+  try{
+    const data=JSON.parse(localStorage.getItem(storageKey));
+    if(!data)return;
+    // В старых сохранениях личные темы начинались с индекса 150.
+    const topics=all.slice(0,data.builtInCount??150).concat(data.sets.flatMap(s=>s.items));
+    const rounds=data.rounds.map(([i,time,grade,date])=>({item:topics[i],time,grade,date})).filter(h=>h.item);
+    const stars=data.stars.map(i=>topics[i]).filter(Boolean);
+    const repeats=data.repeats.filter(([i])=>topics[i]).map(([i,v])=>[topics[i],v]);
+    minute=data.minute;seconds=data.seconds;sets=data.sets;history=rounds;
+    starred=new Set(stars);reviews=new Map(repeats);
+  }catch{storageError()}
+}
+loadData();
+let recorder=null,clip='',requestId=0;
+const canRecord=!!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
+function releaseMic(){
+  if(!recorder)return;
+  const r=recorder;recorder=null;
+  if(r.state!=='inactive')r.stop();
+  r.stream.getTracks().forEach(track=>track.stop());
+}
+function clearAudio(){
+  requestId++;
+  releaseMic();
+  if(clip)URL.revokeObjectURL(clip);
+  clip='';record=false;
+}
+function player(){
+  if(!$('voice')||!clip)return;
+  $('voice').innerHTML='<audio controls aria-label="Запись рассказа"></audio><a download="Erudito">Скачать запись</a>';
+  $('voice').querySelector('audio').src=clip;
+  $('voice').querySelector('a').href=clip;
+}
+async function speak(){
+  if(!$('rec')?.checked){start('speak',seconds);return}
+  const id=++requestId;
+  const button=$('copy').querySelector('[data-do="speak"]');
+  button.disabled=true;button.textContent='Ждём разрешения…';
+  let stream;
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    if(id!==requestId){stream.getTracks().forEach(t=>t.stop());return}
+    const r=new MediaRecorder(stream);
+    const chunks=[];
+    r.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+    r.onstop=()=>{
+      stream.getTracks().forEach(t=>t.stop());
+      if(id!==requestId)return;
+      if(!chunks.length){if($('voice'))$('voice').textContent='Звук не записался.';return}
+      clip=URL.createObjectURL(new Blob(chunks,{type:r.mimeType||chunks[0].type}));
+      player();
+    };
+    r.onerror=()=>{if(id===requestId&&phase==='speak')finish()};
+    r.start();recorder=r;record=true;start('speak',seconds);
+  }catch{
+    if(stream)stream.getTracks().forEach(t=>t.stop());
+    if(id!==requestId)return;
+    button.disabled=false;button.textContent='Начать рассказ';
+    $('rec').checked=false;
+    $('micInfo').textContent='Микрофон недоступен. Можно продолжить без записи или разрешить доступ в браузере.';
+  }
+}
+window.addEventListener('pagehide',()=>{clearAudio();if(phase==='speak'||phase==='readySpeak'){clearInterval(timer);phase='readySpeak';render()}});
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&recorder){finish();return}
+  if(!document.hidden&&(phase==='study'||phase==='speak'))tick();
+});
+function esc(t){return String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')}
+function btn(act,label,cls='btn'){return '<button class="'+cls+'" data-do="'+act+'">'+label+'</button>'}
+function options(el,arr){el.replaceChildren(...arr.map(t=>new Option(t,t)))}
+function categories(){options(cat,['Все категории',...cats,...sets.map(s=>'Набор · '+s.title)])}
+const selectedCats=new Set();
+function setCategory(i){
+  selectedCats.clear();
+  cat.selectedIndex=i;
+  if(i>0&&i<=cats.length)selectedCats.add(i);
+}
+function toggleCategory(i){
+  if(!i||i>cats.length){setCategory(i);return}
+  if(selectedCats.has(i))selectedCats.delete(i);
+  else selectedCats.add(i);
+  if(selectedCats.size===cats.length)selectedCats.clear();
+  cat.selectedIndex=selectedCats.values().next().value||0;
+}
+categories();options(level,['Любая сложность',...levels]);
+document.querySelectorAll('.filter').forEach(setupFilter);
+function setupFilter(box){
+  const trigger=box.querySelector('.trigger'),menu=box.querySelector('.choices'),source=box.querySelector('select');
+  const multi=source===cat,list=multi?$('categoryList'):menu;
+  const numbers=['','I','II','III','IV'];
+  trigger.insertAdjacentHTML('beforeend',icon('down'));
+  function position(){
+    if(menu.hidden)return;
+    const r=box.getBoundingClientRect();
+    const width=document.documentElement.clientWidth;
+    const x=multi?(width<=720?(width-menu.offsetWidth)/2:r.left):r.right-menu.offsetWidth;
+    menu.style.left=Math.max(14,Math.min(x,width-menu.offsetWidth-14))-r.left+'px';
+    menu.style.maxHeight=Math.max(96,Math.min(420,r.top-28))+'px';
+    box.closest('footer').style.setProperty('--list-height',menu.offsetHeight+'px');
+  }
+  function close(restore=false){
+    if(menu.hidden)return;
+    menu.hidden=true;
+    trigger.setAttribute('aria-expanded','false');
+    if(restore)trigger.focus({preventScroll:true});
+  }
+  function highlight(i){
+    const row=list.children[i];
+    row.focus({preventScroll:true});
+    if(row.offsetTop<list.scrollTop)list.scrollTop=row.offsetTop;
+    if(row.offsetTop+row.offsetHeight>list.scrollTop+list.clientHeight)
+      list.scrollTop=row.offsetTop+row.offsetHeight-list.clientHeight;
+  }
+  function open(index=source.selectedIndex){
+    list.innerHTML=Array.from(source.options,(op,i)=>{
+      const selected=multi&&selectedCats.size?selectedCats.has(i):i===source.selectedIndex,roman=source===level&&i>0;
+      const mark=selected?icon('check'):'';
+      return '<div class="choice" role="option" tabindex="-1" aria-selected="'+selected+'" data-index="'+i+'">'+
+        '<span class="roman" aria-hidden="true">'+(roman?numbers[i]:mark)+'</span><span>'+esc(op.text)+'</span>'+(roman?mark:'')+'</div>';
+    }).join('');
+    menu.hidden=false;
+    trigger.setAttribute('aria-expanded','true');
+    position();
+    highlight(index);
+  }
+  function choose(i){
+    if(multi){
+      toggleCategory(i);
+      poolUpdate();
+      if(!pool.includes(item))draw();
+      if(i>cats.length)close(true);
+      else open(i);
+      return;
+    }
+    close(true);
+    if(i===source.selectedIndex)return;
+    source.selectedIndex=i;
+    source.onchange();
+  }
+  if(multi){
+    const done=$('categoryDone');
+    done.onclick=()=>close(true);
+    done.onkeydown=e=>{
+      if(e.key==='Escape'){e.preventDefault();close(true)}
+      if(e.key==='Tab'&&e.shiftKey){e.preventDefault();highlight(source.selectedIndex)}
+    };
+  }
+  trigger.onclick=()=>menu.hidden?open():close();
+  trigger.onkeydown=e=>{
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();open()}
+  };
+  list.onclick=e=>{
+    const row=e.target.closest('.choice');
+    if(row)choose(Number(row.dataset.index));
+  };
+  list.onkeydown=e=>{
+    const i=Number(e.target.dataset.index),last=list.children.length-1;
+    if(e.key==='Escape')close(true);
+    else if(e.key==='Enter'||e.key===' ')choose(i);
+    else if(e.key==='Home')highlight(0);
+    else if(e.key==='End')highlight(last);
+    else if(e.key==='ArrowDown')highlight(Math.min(last,i+1));
+    else if(e.key==='ArrowUp')highlight(Math.max(0,i-1));
+    else if(e.key==='Tab'){
+      if(multi&&!e.shiftKey){e.preventDefault();$('categoryDone').focus();return}
+      close(true);return
+    }
+    else return;
+    e.preventDefault();
+  };
+  document.addEventListener('pointerdown',e=>{if(!box.contains(e.target))close()});
+  document.addEventListener('focusin',e=>{if(!box.contains(e.target))close()});
+  window.addEventListener('resize',position);
+}
+function plural(n,forms){return n+' '+forms[n%100>10&&n%100<15?2:n%10===1?0:n%10>1&&n%10<5?1:2]}
+function poolUpdate(){
+let own=sets[cat.selectedIndex-1-cats.length];
+if(own){level.selectedIndex=0;level.parentElement.hidden=true}else level.parentElement.hidden=false;
+pool=own?own.items:all.filter(t=>(!selectedCats.size||selectedCats.has(cats.indexOf(t.cat)+1))&&(!level.selectedIndex||level.value===t.level));
+$('catName').textContent=selectedCats.size>1?plural(selectedCats.size,['категория','категории','категорий']):cat.value;
+$('catName').title=selectedCats.size?[...selectedCats].map(i=>cats[i-1]).join(', '):cat.value;
+$('levelName').textContent=level.value;
+$('count').textContent=plural(pool.length,['тема','темы','тем']);
+$('categoryTotal').textContent=$('count').textContent;
+}
+function draw(){
+clearAudio();
+let list=pool.filter(x=>x!==item);
+item=list.length?list[Math.floor(Math.random()*list.length)]:pool[0];
+roundTime=0;phase='ready';render();
+}
+cat.onchange=level.onchange=()=>{poolUpdate();draw()};
+function hh(n){return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
+function days(g){let a=reviews.get(item)?.step??0;return g===0?0:g===1?Math.max(0,a):Math.min(3,a+1)}
+let intervals=[1,3,7,30];
+function due(){return [...reviews].filter(([t,v])=>v.date<=Date.now()).map(([t])=>t)}
+function render(){
+let active=phase!=='ready';$('app').dataset.active=active;
+$('art').innerHTML=active||!item?'':art();
+$('review').textContent='Повторение'+(due().length?' ('+due().length+')':'');
+let timing='<button id="clock" data-do="settings" title="Настроить таймер">На изучение <span>'+minute+' мин</span>, на рассказ <span>'+(seconds%60?hh(seconds):seconds/60+' мин')+'</span></button>';
+if(!item){copy.innerHTML='<h2>В этой подборке нет тем</h2><br>'+btn('reset','Сбросить фильтры');return}
+let title=esc(item.name);
+let str='<h1 class="'+(item.name.length>18?'long ':'')+(item.name.length>34?'xlong':'')+'">'+title+'</h1>';
+let meta='<div class="meta">'+esc(item.cat)+(item.level?'<b>'+item.level+'</b>':'')+'</div>';
+let action='',extra='';
+if(phase==='ready'){
+meta=meta.slice(0,-6)+'<button id="star" data-do="star" aria-label="В избранное" title="В избранное" aria-pressed="'+starred.has(item)+'">'+icon('fav')+'</button></div>';
+extra=timing;
+action='<button class="btn primary" id="study" data-do="study">Начать</button><button id="spin" data-do="draw" '+(pool.length<2?'disabled':'')+'>'+icon('spin')+'Другая тема</button>';
+}else{
+meta='<div class="meta">'+({study:'Изучение',readySpeak:'Рассказ',speak:'Рассказ',score:'Самооценка',done:'Раунд завершён'})[phase]+'</div>';
+if(phase==='study'||phase==='speak'){
+extra='<div class="time" id="time"></div><div class="track"><div id="bar"></div></div>';
+action=btn('finish',phase==='study'?'Готов рассказать':'Завершить рассказ','btn primary');
+if(phase==='speak'&&record)extra+='<p class="text">Идёт запись голоса. Оставайся на этой вкладке.</p>';
+}else if(phase==='readySpeak'){
+extra='<p class="text">Закрой источники и объясни тему своими словами. На рассказ у тебя '+hh(seconds)+'.</p>';
+if(canRecord)extra+='<p class="text"><label><input id="rec" type="checkbox"> Записать голос</label><small id="micInfo" role="status">Запись останется на устройстве до следующей темы. Её можно прослушать или скачать.</small></p>';
+action=btn('speak','Начать рассказ','btn primary');
+}else if(phase==='score'){
+extra='<p class="text">Насколько хорошо удалось объяснить тему?</p>';
+action=['Не смог','С трудом','Уверенно'].map((t,i)=>btn('score'+i,t+'<small>Повторить '+(intervals[days(i)]===1?'завтра':'через '+intervals[days(i)]+' дн.')+'</small>','btn score')).join('');
+}else{
+extra='<p class="text">Повторение запланировано на '+new Date(reviews.get(item).date).toLocaleDateString('ru-RU',{day:'numeric',month:'long'})+'.</p>';
+action=btn('draw','Следующая тема','btn primary');
+}
+}
+if(record&&(phase==='score'||phase==='done'))extra+='<div id="voice" role="status">Подготовка записи…</div>';
+copy.innerHTML=meta+str+extra+'<div class="controls">'+action+'</div>'+(active?'<br>'+btn('home',phase==='done'?'К выбору темы':'Выйти из раунда','muted'):'');
+if(clip)player();
+if(phase==='study'||phase==='speak')tick()
+}
+function start(next,n){phase=next;duration=n;deadline=Date.now()+n*1000;clearInterval(timer);timer=setInterval(tick,250);render()}
+function tick(){
+let left=Math.max(0,Math.ceil((deadline-Date.now())/1000));
+if(!left)return finish();
+$('time').textContent=hh(left);$('bar').style.width=100*left/duration+'%'
+}
+function finish(){
+if(phase!=='study'&&phase!=='speak')return;
+releaseMic();
+clearInterval(timer);roundTime+=Math.min(duration,Math.max(0,duration-Math.ceil((deadline-Date.now())/1000)));
+phase=phase==='study'?'readySpeak':'score';render()
+}
+function grade(i){
+let step=days(i),date=new Date();date.setDate(date.getDate()+intervals[step]);date.setHours(0,0,0,0);
+reviews.set(item,{date:+date,step});history.push({item,time:roundTime,grade:i,date:Date.now()});saveData();phase='done';render()
+}
+let links=[];
+function list(items){
+links=items;
+return items.map((t,i)=>'<div class="row line">'+btn('pick'+i,esc(t.name),'')+icon('go')+'</div>').join('')
+}
+function show(title,html){
+d.innerHTML='<div class="row"><h2>'+title+'</h2><button class="icon" data-do="close" aria-label="Закрыть">'+icon('x')+'</button></div>'+html+'<div role="status" id="msg"></div>';
+if(!d.open)d.showModal()
+}
+function ownSet(){
+let title=$('setTitle').value.trim(),arr=[...new Set($('topics').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean))];
+if(!title||!arr.length||arr.some(t=>t.length>160)||arr.length>300){$('msg').textContent='Укажи название и от 1 до 300 тем, до 160 знаков в строке.';return}
+if(sets.some(s=>s.title===title)){$('msg').textContent='Такое название уже есть.';return}
+sets.push({title,items:arr.map(name=>({name,cat:title,level:''}))});saveData();categories();chooseSet(sets.length-1)
+}
+function chooseSet(i){d.close();clearInterval(timer);setCategory(1+cats.length+i);poolUpdate();draw()}
+function act(a){
+if(a==='more'){show('Меню',['sets','fav','review','stats'].map((k,i)=>'<div class="line">'+btn(k,['Мои наборы','Избранное','Повторение','Статистика'][i],'')+'</div>').join(''));return}
+if(a==='close'){d.close();return}
+if(a==='home'){clearAudio();clearInterval(timer);roundTime=0;phase='ready';render();return}
+if(a==='reset'){setCategory(0);level.selectedIndex=0;poolUpdate();draw();return}
+if(a==='star'){if(starred.has(item))starred.delete(item);else starred.add(item);saveData();render();$('star').focus();return}
+if(a==='draw'){draw();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)copy.animate([{opacity:.25,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:280});return}
+if(a==='study'){roundTime=0;start('study',minute*60);return}
+if(a==='speak'){speak();return}
+if(a==='finish'){finish();return}
+if(a.startsWith('score')){grade(+a.slice(-1));return}
+if(a==='settings'){
+show('Время раунда','<p class="muted">Задай время на изучение темы и устный ответ.</p><label class="row">Изучение, мин<input type="number" id="mins" value="'+minute+'" min="1" max="60" required></label><label class="row">Рассказ, мин<input type="number" id="sm" value="'+Math.floor(seconds/60)+'" min="0" max="10" required></label><label class="row">Рассказ, сек<input type="number" id="ss" value="'+seconds%60+'" min="0" max="59" required></label>'+btn('save','Сохранить','btn primary'));return}
+if(a==='save'){
+for(let id of ['mins','sm','ss'])if(!$(id).reportValidity())return;
+let t=60*Number($('sm').value)+Number($('ss').value);
+if(t<5||t>600){$('msg').textContent='На рассказ можно задать от 5 секунд до 10 минут.';return}
+minute=Number($('mins').value);seconds=t;saveData();d.close();render();return}
+if(a==='sets'){
+show('Мои наборы','<p class="muted">Добавь свои темы или экзаменационные вопросы. Наборы сохраняются в этом браузере.</p>'+sets.map((s,i)=>'<div class="row line">'+btn('set'+i,esc(s.title),'')+'<small>'+s.items.length+'</small></div>').join('')+btn('addset','+ Создать набор','btn primary'));return}
+if(a==='addset'){show('Новый набор','<label for="setTitle">Название</label><input id="setTitle" maxlength="45" placeholder="Например, философия"><label for="topics">По одной теме на строку</label><textarea rows="6" placeholder="Критерии истины&#10;Методы познания" id="topics"></textarea>'+btn('create','Начать тренировку','btn primary'));return}
+if(a==='create'){ownSet();return}
+if(a.startsWith('set')){chooseSet(Number(a.slice(3)));return}
+if(a==='fav'){show('Избранное',starred.size?list([...starred]):'<p>Нажми на закладку рядом с категорией, чтобы сохранить тему.</p>');return}
+if(a==='review'){
+let sorted=[...reviews].sort((a,b)=>a[1].date-b[1].date);links=sorted.map(p=>p[0]);
+show('Повторение',reviews.size?'<p class="muted">Сегодня к повторению · '+due().length+'</p>'+sorted.map(([t,v],i)=>'<div class="row line">'+btn('pick'+i,esc(t.name),'')+'<small>'+new Date(v.date).toLocaleDateString('ru-RU',{day:'numeric',month:'short'})+'</small></div>').join(''):'<p>Здесь появятся темы после самооценки. Интервалы между повторениями составляют 1, 3, 7 и 30 дней.</p>');return}
+if(a.startsWith('pick')){clearInterval(timer);item=links[Number(a.slice(4))];let owner=sets.findIndex(s=>s.items.includes(item));setCategory(owner<0?0:1+cats.length+owner);level.selectedIndex=0;poolUpdate();d.close();phase='ready';roundTime=0;render();return}
+if(a==='stats'){
+let rows=[['Завершено раундов',history.length],['Разных тем',new Set(history.map(h=>h.item)).size],['Время тренировки',hh(history.reduce((s,h)=>s+h.time,0))]];
+let week=new Date();week.setHours(0,0,0,0);week.setDate(week.getDate()-6);
+rows.push(['Раундов за 7 дней',history.filter(h=>h.date>=week).length]);
+show('Статистика','<p class="muted">Тренировки в этом браузере</p>'+rows.map(([t,n])=>'<div class="row line">'+t+'<b>'+n+'</b></div>').join('')+'<h3>Как прошли рассказы</h3>'+['Не смог','С трудом','Уверенно'].map((t,i)=>'<div class="row line">'+t+'<b>'+history.filter(h=>h.grade===i).length+'</b></div>').join(''));return}
+}
+document.addEventListener('click',e=>{
+let b=e.target.closest('button');
+if(!b)return;
+if(b.dataset.do)act(b.dataset.do)
+});
+d.addEventListener('click',e=>{if(e.target===d){let b=d.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)d.close()}});
+poolUpdate();render();
+</script>
+</body></html>
